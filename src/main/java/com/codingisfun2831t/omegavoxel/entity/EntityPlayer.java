@@ -1,6 +1,6 @@
 package com.codingisfun2831t.omegavoxel.entity;
 
-import com.codingisfun2831t.omegavoxel.level.Block;
+import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelHuman;
 import com.codingisfun2831t.omegavoxel.rendering.Renderer;
@@ -16,7 +16,7 @@ public class EntityPlayer extends EntityLiving {
 
     public Block[] hotbar = new Block[] {
             Block.DIRT, Block.GRASS, Block.STONE, Block.COBBLESTONE,
-            Block.LOG, Block.PLANKS, Block.SAND, Block.GRAVEL, Block.BEDROCK
+            Block.PLANKS, Block.LOG, Block.SAND, Block.GRAVEL, Block.BEDROCK
     };
     public int selectedSlot = 0;
     private float walkTime;

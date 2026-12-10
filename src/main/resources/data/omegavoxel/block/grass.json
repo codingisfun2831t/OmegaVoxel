@@ -1,0 +1,7 @@
+{
+  "opaque": true,
+  "model": "grass",
+  "behaviors": [
+    { "type": "singletint", "color": "91BD59" }
+  ]
+}

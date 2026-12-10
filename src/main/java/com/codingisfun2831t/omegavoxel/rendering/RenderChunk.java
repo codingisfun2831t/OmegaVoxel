@@ -1,14 +1,13 @@
 package com.codingisfun2831t.omegavoxel.rendering;
 
 import com.codingisfun2831t.omegavoxel.Camera;
-import com.codingisfun2831t.omegavoxel.level.Block;
+import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
+import com.codingisfun2831t.omegavoxel.level.chunk.Chunk;
 import org.lwjgl.opengl.GL11;
 
-public class Chunk {
-    public static final int CHUNK_SIZE = 16;
-
+public class RenderChunk {
     private int x0;
     private int y0;
     private int z0;
@@ -28,13 +27,13 @@ public class Chunk {
 
     private int vertexCount = 0;
 
-    public Chunk(Level lvl, Renderer r, int x, int y, int z) {
+    public RenderChunk(Level lvl, Renderer r, int x, int y, int z, Chunk chunk) {
         this.x0 = x;
         this.y0 = y;
         this.z0 = z;
-        this.x1 = x + CHUNK_SIZE;
-        this.y1 = y + CHUNK_SIZE;
-        this.z1 = z + CHUNK_SIZE;
+        this.x1 = x + chunk.width;
+        this.y1 = y + chunk.height;
+        this.z1 = z + chunk.depth;
         this.lvl = lvl;
         this.r = r;
         this.lists = GL11.glGenLists(2);
@@ -51,14 +50,10 @@ public class Chunk {
         for (int x = x0; x < x1; x++) {
             for (int y = y0; y < y1; y++) {
                 for (int z = z0; z < z1; z++) {
-                    int id = lvl.getBlockID(x, y, z);
+                    Block b = lvl.getBlock(x, y, z);
 
-                    if (id != 0) {
-                        Block block = Block.blocks[id];
-
-                        if (block != null && block.getRenderPass() == pass) {
-                            block.render(lvl, r, x, y, z);
-                        }
+                    if (b != null && b.getRenderPass() == pass) {
+                        b.render(lvl, r, x, y, z);
                     }
                 }
             }

@@ -107,16 +107,6 @@ public class Setup {
         return new SpritesheetAssetExtractor.SpritesheetPart(file, x * 16, y * 16, 16, 16);
     }
 
-    //(1).register(1, "stone");
-    //(0, 3, 2).register(2, "grass");
-    //(2).register(3, "dirt");
-    //(16).register(4, "cobblestone");
-    //(21, 20, 21).register(17, "log");
-    //(4).register(5, "planks");
-    //(18).register(12, "sand");
-    //(19).register(13, "gravel");
-    //(17).register(7, "bedrock");
-    //(49).register(20, "glass");
     private static List<AssetExtractor> extractors = List.of(
             new FilesAssetExtractor("b1.7.3", List.of("terrain.png",
                     "font/default.png",

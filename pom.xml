@@ -6,7 +6,7 @@
 
     <groupId>com.codingisfun2831t.omegavoxel</groupId>
     <artifactId>OmegaVoxel</artifactId>
-    <version>0.1.4</version>
+    <version>0.2</version>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
@@ -178,6 +178,12 @@
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
             <version>2.15.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>26.0.2</version>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 

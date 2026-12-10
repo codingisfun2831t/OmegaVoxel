@@ -80,7 +80,7 @@ public class Raycast {
 
             if (distanceTraveled > maxDistance) break;
 
-            if (level.getBlockID(mapX, mapY, mapZ) != 0) {
+            if (level.getBlock(mapX, mapY, mapZ) != null) {
                 if (out != null) {
                     out.hit = true;
                     out.blockPos.set(mapX, mapY, mapZ);

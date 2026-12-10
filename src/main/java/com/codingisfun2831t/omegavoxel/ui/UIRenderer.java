@@ -1,7 +1,7 @@
 package com.codingisfun2831t.omegavoxel.ui;
 
 import com.codingisfun2831t.omegavoxel.assets.Texture;
-import com.codingisfun2831t.omegavoxel.level.Block;
+import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.rendering.FontRenderer;
 import com.codingisfun2831t.omegavoxel.rendering.Renderer;
 import com.codingisfun2831t.omegavoxel.rendering.ScaledResolution;

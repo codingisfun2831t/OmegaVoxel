@@ -1,6 +1,8 @@
 package com.codingisfun2831t.omegavoxel.entity;
 
 import com.codingisfun2831t.omegavoxel.AABB;
+import com.codingisfun2831t.omegavoxel.NBTCompoundHelper;
+import com.codingisfun2831t.omegavoxel.NBTParseException;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.rendering.Renderer;
 import net.querz.nbt.tag.CompoundTag;
@@ -9,8 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import static com.codingisfun2831t.omegavoxel.NBTUtils.ensureNBTValue;
-import static com.codingisfun2831t.omegavoxel.NBTUtils.getFloatDefault;
 
 /**
  * Represents a entity
@@ -183,20 +183,16 @@ public abstract class Entity {
         return nbt;
     }
 
-    public void loadFromNBT(CompoundTag tag) {
-        ensureNBTValue(tag, "X");
-        ensureNBTValue(tag, "Y");
-        ensureNBTValue(tag, "Z");
-        ensureNBTValue(tag, "Yaw");
-        ensureNBTValue(tag, "Pitch");
+    public void loadFromNBT(CompoundTag load) throws NBTParseException {
+        NBTCompoundHelper tag = new NBTCompoundHelper(this.getClass().getTypeName(), load);
 
         setPos(tag.getFloat("X"), tag.getFloat("Y"), tag.getFloat("Z"));
         yaw = tag.getFloat("Yaw");
         pitch = tag.getFloat("Pitch");
 
-        xd = getFloatDefault(tag, "MotionX", 0);
-        yd = getFloatDefault(tag, "MotionY", 0);
-        zd = getFloatDefault(tag, "MotionZ", 0);
+        xd = load.getFloat("MotionX");
+        yd = load.getFloat("MotionY");
+        zd = load.getFloat("MotionZ");
     }
 
     public Vector3f getInterpolatedPosition(float t) {

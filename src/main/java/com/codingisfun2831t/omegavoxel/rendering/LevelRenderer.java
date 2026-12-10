@@ -24,12 +24,12 @@ public class LevelRenderer implements LevelListener {
     private int xChunks;
     private int yChunks;
     private int zChunks;
-    private Chunk[] chunks;
+    private RenderChunk[] chunks;
 
     public int statChunksRendered = 0;
     public int statChunksBuilt = 0;
 
-    private final List<Chunk> renderChunks = new ArrayList<>();
+    private final List<RenderChunk> renderChunks = new ArrayList<>();
 
     private int getChunkIndex(int x, int y, int z) {
         return (y * zChunks + z) * xChunks + x;
@@ -44,7 +44,7 @@ public class LevelRenderer implements LevelListener {
         if (this.lvl != null) {
             this.lvl.removeListener(this);
 
-            for (Chunk chunk : chunks) {
+            for (RenderChunk chunk : chunks) {
                 chunk.destroy();
             }
 
@@ -53,20 +53,21 @@ public class LevelRenderer implements LevelListener {
 
         this.lvl = lvl;
         if (lvl != null) {
-            this.xChunks = (lvl.getWidth() + Chunk.CHUNK_SIZE - 1) / Chunk.CHUNK_SIZE;
-            this.yChunks = (lvl.getHeight() + Chunk.CHUNK_SIZE - 1) / Chunk.CHUNK_SIZE;
-            this.zChunks = (lvl.getDepth() + Chunk.CHUNK_SIZE - 1) / Chunk.CHUNK_SIZE;
-            this.chunks = new Chunk[xChunks * yChunks * zChunks];
+            this.xChunks = (lvl.getWidth() + Level.CHUNK_SIZE - 1) / Level.CHUNK_SIZE;
+            this.yChunks = (lvl.getHeight() + Level.CHUNK_SIZE - 1) / Level.CHUNK_SIZE;
+            this.zChunks = (lvl.getDepth() + Level.CHUNK_SIZE - 1) / Level.CHUNK_SIZE;
+            this.chunks = new RenderChunk[xChunks * yChunks * zChunks];
 
             for (int x = 0; x < xChunks; x++) {
                 for (int y = 0; y < yChunks; y++) {
                     for (int z = 0; z < zChunks; z++) {
-                        this.chunks[getChunkIndex(x, y, z)] = new Chunk(
+                        this.chunks[getChunkIndex(x, y, z)] = new RenderChunk(
                                 lvl,
                                 r,
-                                x * Chunk.CHUNK_SIZE,
-                                y * Chunk.CHUNK_SIZE,
-                                z * Chunk.CHUNK_SIZE
+                                x * Level.CHUNK_SIZE,
+                                y * Level.CHUNK_SIZE,
+                                z * Level.CHUNK_SIZE,
+                                lvl.getChunk(x, y, z)
                         );
                     }
                 }
@@ -82,11 +83,11 @@ public class LevelRenderer implements LevelListener {
 
         renderChunks.clear();
 
-        int render = (opts.getRenderDist()) * Chunk.CHUNK_SIZE;
+        int render = (opts.getRenderDist()) * Level.CHUNK_SIZE;
 
-        for (Chunk chunk : chunks) {
-            float dx = Math.abs(chunk.chunkX() + Chunk.CHUNK_SIZE * 0.5f - c.position.x);
-            float dz = Math.abs(chunk.chunkZ() + Chunk.CHUNK_SIZE * 0.5f - c.position.z);
+        for (RenderChunk chunk : chunks) {
+            float dx = Math.abs(chunk.chunkX() + Level.CHUNK_SIZE * 0.5f - c.position.x);
+            float dz = Math.abs(chunk.chunkZ() + Level.CHUNK_SIZE * 0.5f - c.position.z);
 
             if (dx <= render && dz <= render && chunk.isVisible(c))
                 renderChunks.add(chunk);
@@ -114,14 +115,14 @@ public class LevelRenderer implements LevelListener {
 
         vertexCount = 0;
 
-        for (Chunk chunk : renderChunks) {
+        for (RenderChunk chunk : renderChunks) {
             statChunksRendered++;
             chunk.render(RenderPass.NORMAL);
             vertexCount += chunk.getVertexCount();
         }
 
         GL11.glDepthMask(false);
-        for (Chunk chunk : renderChunks) {
+        for (RenderChunk chunk : renderChunks) {
             chunk.render(RenderPass.TRANSPARENT);
         }
         GL11.glDepthMask(true);
@@ -130,7 +131,7 @@ public class LevelRenderer implements LevelListener {
 
         // collect stats
         statChunksBuilt = 0;
-        for (Chunk chunk : chunks) {
+        for (RenderChunk chunk : chunks) {
             if (chunk.isBuilt()) statChunksBuilt++;
         }
 

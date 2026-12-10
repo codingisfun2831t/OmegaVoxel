@@ -2,12 +2,11 @@ package com.codingisfun2831t.omegavoxel;
 
 import com.codingisfun2831t.omegavoxel.assets.Assets;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
+import com.codingisfun2831t.omegavoxel.assets.data.Registries;
 import com.codingisfun2831t.omegavoxel.assets.setup.Setup;
-import com.codingisfun2831t.omegavoxel.entity.Entity;
 import com.codingisfun2831t.omegavoxel.entity.EntityPlayer;
-import com.codingisfun2831t.omegavoxel.entity.EntityRegistry;
 import com.codingisfun2831t.omegavoxel.entity.EntitySteve;
-import com.codingisfun2831t.omegavoxel.level.Block;
+import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.options.Options;
 import com.codingisfun2831t.omegavoxel.rendering.*;
@@ -21,8 +20,6 @@ import com.codingisfun2831t.omegavoxel.ui.screens.PauseMenu;
 import net.querz.nbt.io.NBTUtil;
 import net.querz.nbt.io.NamedTag;
 import net.querz.nbt.tag.CompoundTag;
-import net.querz.nbt.tag.ListTag;
-import net.querz.nbt.tag.StringTag;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -32,16 +29,14 @@ import picocli.CommandLine;
 import picocli.CommandLine.Option;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Properties;
-
-import static com.codingisfun2831t.omegavoxel.NBTUtils.ensureNBTValue;
 
 /**
  * OmegaVoxel main class
@@ -140,6 +135,8 @@ public class OmegaVoxel implements Runnable {
 
     private long startStartupTime = 0;
 
+    private Registries registries;
+
     //endregion
     //region Accessors
 
@@ -161,6 +158,10 @@ public class OmegaVoxel implements Runnable {
 
     public Path getDataDir() {
         return dataDir;
+    }
+
+    public Registries getRegistries() {
+        return registries;
     }
     //endregion
     //region Lifecycle
@@ -297,27 +298,9 @@ public class OmegaVoxel implements Runnable {
         logger.info("Saving level...");
 
         try {
-            CompoundTag save = new CompoundTag();
+            CompoundTag save = level.getTag();
 
             save.put("Player", player.getNBT());
-
-            save.putInt("Width", level.getWidth());
-            save.putInt("Height", level.getHeight());
-            save.putInt("Depth", level.getDepth());
-
-            save.putByteArray("Blocks", level.getBlocks());
-
-            ListTag<CompoundTag> entities = ListTag.createUnchecked(CompoundTag.class).asCompoundTagList();
-
-            for (Entity ent : level.getEntityList()) {
-                if (ent.getId().equals(EntityRegistry.getIdFromClass(EntityPlayer.class))) continue;
-
-                CompoundTag tag = ent.getNBT();
-                tag.putString("ID", ent.getId());
-                entities.add(tag);
-            }
-
-            save.put("Entities", entities);
 
             NBTUtil.write(save, levelDat);
         } catch (Exception e) {
@@ -336,78 +319,21 @@ public class OmegaVoxel implements Runnable {
                     throw new RuntimeException("Root tag is not compound.");
                 }
 
-                ensureNBTValue(root, "Player");
-                if (!(root.get("Player") instanceof CompoundTag playerTag)) {
-                    throw new RuntimeException("Player tag is not compound.");
-                }
+                NBTCompoundHelper nbt = new NBTCompoundHelper("Level", root);
 
-                ensureNBTValue(root, "Width");
-                ensureNBTValue(root, "Height");
-                ensureNBTValue(root, "Depth");
-                ensureNBTValue(root, "Blocks");
+                CompoundTag playerTag = nbt.getCompound("Player");
 
-                this.level = new Level(root.getInt("Width"),
-                        root.getInt("Height"), root.getInt("Depth"), root.getByteArray("Blocks"));
-
-                int entityCount = 0;
-                if (root.containsKey("Entities") && root.get("Entities") instanceof ListTag<?> l) {
-                    ListTag<CompoundTag> entities = l.asTypedList(CompoundTag.class);
-
-                    for (int i = 0; i < entities.size(); i++) {
-                        CompoundTag tag = entities.get(i);
-                        if (tag == null) {
-                            continue;
-                        }
-
-                        if (!(tag.containsKey("ID") && tag.get("ID") instanceof StringTag idTag)) {
-                            logger.error("Entity index {} doesn't have a ID, skipping", i);
-                            continue;
-                        }
-
-                        String id = idTag.getValue();
-                        Class<? extends Entity> clazz = EntityRegistry.getClassFromId(id);
-                        if (clazz == null) {
-                            logger.error("Entity index {} has invalid id: {}", i, id);
-                            continue;
-                        }
-
-                        Constructor<? extends Entity> constructor;
-                        try {
-                            constructor = clazz.getDeclaredConstructor(Level.class);
-                        } catch (NoSuchMethodException e) {
-                            logger.error("Entity index {} (id {}, class {}) doesn't have one-arg Level constructor, skipping", i, id, clazz.getSimpleName());
-                            continue;
-                        }
-
-                        Entity ent;
-                        try {
-                            ent = constructor.newInstance(level);
-                        } catch (InstantiationException e) {
-                            logger.error("Abstract class entity!", e);
-                            continue;
-                        } catch (IllegalAccessException e) {
-                            logger.error("IllegalAccessException on entity, why?", e);
-                            continue;
-                        } catch (InvocationTargetException e) {
-                            logger.error("Entity constructor threw exception!", e);
-                            continue;
-                        }
-
-                        ent.loadFromNBT(tag);
-                        level.spawnEntity(ent);
-                        entityCount++;
-                    }
-                }
+                this.level = new Level(registries, root);
 
                 this.player = new EntityPlayer(level);
                 this.player.loadFromNBT(playerTag);
                 this.level.spawnEntity(player);
-                logger.info("Level loaded! {} entities", entityCount);
-            } catch (IOException e) {
+                logger.info("Level loaded! {} entities", level.getEntityList().size());
+            } catch (IOException | NBTParseException e) {
                 throw new RuntimeException(e);
             }
         } else {
-            logger.info("level.dat is non-existant, creating new level");
+            logger.info("level.dat is non-existent, creating new level");
             this.level = new Level(128, 128, 128);
             this.player = new EntityPlayer(level);
             this.level.spawnEntity(player);
@@ -448,6 +374,25 @@ public class OmegaVoxel implements Runnable {
         try {
             this.options.load();
         } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        // Registries
+        this.registries = new Registries();
+
+        logger.info("Loading registries...");
+
+        try {
+            registries.loadFromResources("data");
+        } catch (IOException | URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+
+        registries.logRegistries(logger);
+
+        try {
+            Block.setup(registries);
+        } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
 
@@ -510,7 +455,7 @@ public class OmegaVoxel implements Runnable {
         // Loop
         logger.info("We're ready! Started in {} milliseconds",  (System.nanoTime() - startStartupTime) / 1e6);
         while (!GLFW.glfwWindowShouldClose(window)) {
-            Chunk.updatesThisFrame = 0;
+            RenderChunk.updatesThisFrame = 0;
 
             // Setup
             GL11.glClearColor(0.47f, 0.63f, 0.80f, 1.0f);
@@ -586,9 +531,9 @@ public class OmegaVoxel implements Runnable {
             long currentTime = System.currentTimeMillis();
             if (currentTime >= this._lastTime + 1000L) {
                 this._lastTime = currentTime;
-                hud.setDebug(String.format(Translations.get("debug.mainText"), TITLE, frames, Chunk.totalUpdates));
+                hud.setDebug(String.format(Translations.get("debug.mainText"), TITLE, frames, RenderChunk.totalUpdates));
                 this.frames = 0;
-                Chunk.totalUpdates = 0;
+                RenderChunk.totalUpdates = 0;
             }
         }
 
@@ -707,11 +652,11 @@ public class OmegaVoxel implements Runnable {
         if (action == GLFW.GLFW_PRESS && level != null) {
             switch (button) {
                 case GLFW.GLFW_MOUSE_BUTTON_LEFT:
-                    level.setBlockID(
+                    level.setBlock(
                             hitResult.blockPos.x,
                             hitResult.blockPos.y,
                             hitResult.blockPos.z,
-                            (byte) 0
+                            null
                     );
 
                     break;
@@ -721,7 +666,7 @@ public class OmegaVoxel implements Runnable {
                     int fy = hitResult.hitFace.getY(hitResult.blockPos.y);
                     int fz = hitResult.hitFace.getZ(hitResult.blockPos.z);
 
-                    if (level.getBlockID(fx, fy, fz) != 0) break;
+                    if (level.getBlock(fx, fy, fz) != null) break;
 
                     placeBlockAABB.set(fx, fy, fz, fx+1.0F, fy+1.0F, fz+1.0F);
                     if (player.bb.intersects(placeBlockAABB)) break;

@@ -1,30 +1,76 @@
 package com.codingisfun2831t.omegavoxel.level;
 
 import com.codingisfun2831t.omegavoxel.AABB;
+import com.codingisfun2831t.omegavoxel.NBTCompoundHelper;
+import com.codingisfun2831t.omegavoxel.NBTParseException;
+import com.codingisfun2831t.omegavoxel.assets.data.Registries;
 import com.codingisfun2831t.omegavoxel.entity.Entity;
+import com.codingisfun2831t.omegavoxel.entity.EntityPlayer;
+import com.codingisfun2831t.omegavoxel.entity.EntityRegistry;
+import com.codingisfun2831t.omegavoxel.level.block.Block;
+import com.codingisfun2831t.omegavoxel.level.chunk.Chunk;
+import net.querz.nbt.io.ParseException;
+import net.querz.nbt.tag.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 public class Level {
+    private static Logger logger = LoggerFactory.getLogger(Level.class);
+    public static int CHUNK_SIZE = 16;
+    private static int VERSION = 1;
+
     private int width;
     private int depth;
     private int height;
-    private byte[] blocks;
+    private int xChunks;
+    private int yChunks;
+    private int zChunks;
+    private Chunk[] chunks;
     private int[] lightDepths;
 
     private List<Entity> entityList = new ArrayList<>();
 
     private ArrayList<LevelListener> listeners = new ArrayList<>();
 
+    private int getChunkIndex(int x, int y, int z) {
+        return (y * zChunks + z) * xChunks + x;
+    }
+
+    private void setupChunks() {
+        this.xChunks = (width + CHUNK_SIZE - 1) / CHUNK_SIZE;
+        this.yChunks = (height + CHUNK_SIZE - 1) / CHUNK_SIZE;
+        this.zChunks = (depth + CHUNK_SIZE - 1) / CHUNK_SIZE;
+        this.chunks = new Chunk[xChunks * yChunks * zChunks];
+
+        for (int x = 0; x < xChunks; x++) {
+            for (int y = 0; y < yChunks; y++) {
+                for (int z = 0; z < zChunks; z++) {
+                    this.chunks[getChunkIndex(x, y, z)] = new Chunk(
+                            this,
+                            x, y, z,
+                            CHUNK_SIZE,
+                            CHUNK_SIZE,
+                            CHUNK_SIZE
+                    );
+                }
+            }
+        }
+    }
+
     public Level(int width, int height, int depth) {
         this.width = width;
         this.height = height;
         this.depth = depth;
-        this.blocks = new byte[width * height * depth];
         this.lightDepths = new int[width * depth];
+
+        setupChunks();
 
 
         int surface = height / 2;
@@ -35,18 +81,116 @@ public class Level {
 
     }
 
-    public Level(int width, int height, int depth, byte[] blocks) {
-        this.width = width;
-        this.height = height;
-        this.depth = depth;
-        this.blocks = blocks;
+    public Level(Registries regs, CompoundTag load) throws NBTParseException {
+        NBTCompoundHelper tag = new NBTCompoundHelper("Level", load);
 
-        if (blocks.length != width * height * depth) {
-            throw new RuntimeException("Blocks array is not right size!");
+        if (!load.containsKey("Version"))
+            throw new NBTParseException(tag, "Version", "No version, old format!");
+
+        int ver = load.getInt("Version");
+        if (ver > VERSION)
+            throw new NBTParseException(tag, "Version", "Newer format! We are " + VERSION + " but this file is " + ver);
+
+        this.width = tag.getInteger("Width");
+        this.height = tag.getInteger("Height");
+        this.depth = tag.getInteger("Depth");
+
+        setupChunks();
+
+        ListTag<CompoundTag> chunks = tag.getList("Chunks", CompoundTag.class);
+        for (int i = 0; i < this.chunks.length; i++) {
+            CompoundTag chunkTag = chunks.get(i);
+            if (chunkTag == null) throw new NBTParseException(
+                tag, "Chunks", "Expected " + this.chunks.length + ", got only" + chunks.size() + "!");
+
+            int x = i % xChunks;
+            int z = (i / xChunks) % zChunks;
+            int y = i / (xChunks * zChunks);
+
+            Chunk chunk = new Chunk(this, regs, x, y, z, CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE, chunkTag);
+            this.chunks[i] = chunk;
+        }
+
+        int entityCount = 0;
+        if (load.containsKey("Entities") && load.get("Entities") instanceof ListTag<?> l) {
+            ListTag<CompoundTag> entities = l.asTypedList(CompoundTag.class);
+
+            for (int i = 0; i < entities.size(); i++) {
+                CompoundTag entityTag = entities.get(i);
+                if (entityTag == null) {
+                    continue;
+                }
+
+                if (!(entityTag.containsKey("ID") && entityTag.get("ID") instanceof StringTag idTag)) {
+                    logger.error("Entity index {} doesn't have a ID, skipping", i);
+                    continue;
+                }
+
+                String id = idTag.getValue();
+                Class<? extends Entity> clazz = EntityRegistry.getClassFromId(id);
+                if (clazz == null) {
+                    logger.error("Entity index {} has invalid id: {}", i, id);
+                    continue;
+                }
+
+                Constructor<? extends Entity> constructor;
+                try {
+                    constructor = clazz.getDeclaredConstructor(Level.class);
+                } catch (NoSuchMethodException e) {
+                    logger.error("Entity index {} (id {}, class {}) doesn't have one-arg Level constructor, skipping", i, id, clazz.getSimpleName());
+                    continue;
+                }
+
+                Entity ent;
+                try {
+                    ent = constructor.newInstance(this);
+                } catch (InstantiationException e) {
+                    logger.error("Abstract class entity!", e);
+                    continue;
+                } catch (IllegalAccessException e) {
+                    logger.error("IllegalAccessException on entity, why?", e);
+                    continue;
+                } catch (InvocationTargetException e) {
+                    logger.error("Entity constructor threw exception!", e);
+                    continue;
+                }
+
+                ent.loadFromNBT(entityTag);
+                spawnEntity(ent);
+                entityCount++;
+            }
         }
 
         this.lightDepths = new int[width * depth];
         calcLightDepths(0, 0, width, depth);
+    }
+
+    public CompoundTag getTag() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("Version", VERSION);
+        tag.putInt("Width", width);
+        tag.putInt("Height", height);
+        tag.putInt("Depth", depth);
+
+        ListTag<CompoundTag> chunks = ListTag.createUnchecked(CompoundTag.class).asCompoundTagList();
+        for (Chunk chunk : this.chunks) {
+            chunks.add(chunk.getTag());
+        }
+        tag.put("Chunks", chunks);
+
+        ListTag<CompoundTag> entities = ListTag.createUnchecked(CompoundTag.class).asCompoundTagList();
+
+        for (Entity ent : entityList) {
+            if (ent.getId().equals(EntityRegistry.getIdFromClass(EntityPlayer.class))) continue;
+
+            CompoundTag entityTag = ent.getNBT();
+            entityTag.putString("ID", ent.getId());
+            entities.add(entityTag);
+        }
+
+        tag.put("Entities", entities);
+
+        return tag;
     }
 
     public void calcLightDepths(int x0, int y0, int x1, int y1)
@@ -58,7 +202,7 @@ public class Level {
                 int oldDepth = lightDepths[x + z * width];
                 int y = height - 1;
 
-                while (y > 0 && getBlockID(x, y, z) == 0)
+                while (y > 0 && getBlock(x, y, z) == null)
                 {
                     y--;
                 }
@@ -98,38 +242,53 @@ public class Level {
                 z >= 0 && z < depth;
     }
 
-    private int getBlockIndex(int x, int y, int z) {
-        return (y * depth + z) * width + x;
-    }
+    private Chunk getChunkForBlock(int x, int y, int z) {
+        x /= CHUNK_SIZE;
+        y /= CHUNK_SIZE;
+        z /= CHUNK_SIZE;
 
-    public byte getBlockID(int x, int y, int z) {
-        if (!inBounds(x, y, z)) return 0;
-
-        return blocks[getBlockIndex(x, y, z)];
+        return this.chunks[getChunkIndex(x, y, z)];
     }
 
     public Block getBlock(int x, int y, int z) {
-        return Block.blocks[getBlockID(x, y, z)];
+        if (!inBounds(x, y, z)) return null;
+
+        Chunk chunk = getChunkForBlock(x, y, z);
+        x %= CHUNK_SIZE;
+        y %= CHUNK_SIZE;
+        z %= CHUNK_SIZE;
+
+        return chunk.getAt(x, y, z);
     }
 
-    public void setBlockID(int x, int y, int z, byte id) {
+    public void setBlock(int x, int y, int z, Block block) {
         if (!inBounds(x, y, z)) return;
 
-        blocks[getBlockIndex(x, y, z)] = id;
-        calcLightDepths(x, z, 1, 1);
+        Chunk chunk = getChunkForBlock(x, y, z);
+        x %= CHUNK_SIZE;
+        y %= CHUNK_SIZE;
+        z %= CHUNK_SIZE;
 
-        for (LevelListener l : listeners) {
-            l.blockChanged(x, y, z);
-        }
-    }
-
-    public void setBlock(int x, int y, int z, Block b) {
-        setBlockID(x, y, z, (byte)b.getId());
+        chunk.setAt(x, y, z, block);
     }
 
     public void setFullLayers(int y, int size, Block b) {
-        Arrays.fill(blocks, y * width * depth, (y + size) * width * depth, (byte) b.getId());
+        for (int currentY = y; currentY < y + size; currentY++) {
+            int chunkY = currentY / CHUNK_SIZE;
+            int chunkBlockY = currentY % CHUNK_SIZE;
+
+            if (chunkY < 0 || chunkY >= yChunks) {
+                continue;
+            }
+
+            for (int x = 0; x < xChunks; x++) {
+                for (int z = 0; z < zChunks; z++) {
+                    chunks[getChunkIndex(x, chunkY, z)].setFullLayer(chunkBlockY, b);
+                }
+            }
+        }
     }
+
 
     public void addListener(LevelListener l) {
         listeners.add(l);
@@ -171,7 +330,7 @@ public class Level {
         for(int x = x0; x < x1; ++x) {
             for(int y = y0; y < y1; ++y) {
                 for(int z = z0; z < z1; ++z) {
-                    if(this.getBlockID(x, y, z) != 0) {
+                    if(this.getBlock(x, y, z) != null) {
                         aABBs.add(new AABB((float)x, (float)y, (float)z, (float)(x + 1), (float)(y + 1), (float)(z + 1)));
                     }
                 }
@@ -195,10 +354,6 @@ public class Level {
         {
             return y < lightDepths[x + z * width] ? dark : light;
         }
-    }
-
-    public byte[] getBlocks() {
-        return blocks;
     }
 
     public void spawnEntity(Entity ent) {
@@ -227,6 +382,20 @@ public class Level {
 
         for (Entity delete : del) {
             entityList.remove(delete);
+        }
+    }
+
+    public Chunk getChunk(int x, int y, int z) {
+        return this.chunks[getChunkIndex(x, y, z)];
+    }
+
+    public void chunkUpdate(Chunk chunk, int x, int y, int z) {
+        x += chunk.x * chunk.width;
+        y += chunk.y * chunk.height;
+        z += chunk.z * chunk.depth;
+
+        for (LevelListener listener : listeners) {
+            listener.blockChanged(x, y, z);
         }
     }
 }

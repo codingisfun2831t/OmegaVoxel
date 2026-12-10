@@ -1,0 +1,33 @@
+package com.codingisfun2831t.omegavoxel.level.block;
+
+import com.codingisfun2831t.omegavoxel.assets.data.Registries;
+import com.codingisfun2831t.omegavoxel.assets.data.Registry;
+import com.codingisfun2831t.omegavoxel.assets.data.RegistryKey;
+import com.codingisfun2831t.omegavoxel.level.block.behaviors.SingleTint;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+
+public class BlockBehaviorRegistry {
+    @FunctionalInterface
+    public interface BehaviorFactory {
+        BlockBehavior create(JsonObject json, Gson gson);
+    }
+
+    public static void registerBehaviors(Registries regs, RegistryKey<BehaviorFactory> type, Class<? extends BlockBehavior> clazz) {
+        // GSON automatically maps the JsonObject fields to your record's components!
+        regs.BLOCKBEHAVIORS.register(type, (json, gson) -> gson.fromJson(json, clazz));
+    }
+
+    public static void registerBehaviors(Registries regs) {
+        registerBehaviors(regs, RegistryKey.of("singletint"), SingleTint.class);
+    }
+
+    public static BlockBehavior parse(Registries regs, JsonObject json, Gson gson) {
+        RegistryKey<BehaviorFactory> type = RegistryKey.of(json.get("type").getAsString());
+        BehaviorFactory factory = regs.BLOCKBEHAVIORS.get(type);
+        if (factory == null) {
+            throw new IllegalArgumentException("Unknown behavior type: " + type);
+        }
+        return factory.create(json, gson);
+    }
+}

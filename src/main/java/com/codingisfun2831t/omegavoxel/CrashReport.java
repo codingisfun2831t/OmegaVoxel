@@ -20,6 +20,9 @@ public final class CrashReport {
         appendLine(sb, "Total control count: " + screen.getDescendantCount());
     }
 
+    /**
+     * Generate the report of a crash from a Throwable and game.
+     */
     public static String generateCrashReport(OmegaVoxel g, Throwable t) {
         StringBuilder sb = new StringBuilder();
         appendLine(sb, "--- OmegaVoxel crash report ---");
@@ -52,15 +55,15 @@ public final class CrashReport {
             appendLine(sb, "Facing: yaw " + plr.yaw + " pitch" + plr.pitch);
 
             appendLine(sb, "Hotbar: "
-                    + plr.hotbar[0].getId() + " " + plr.hotbar[1].getId() + " "
-                    + plr.hotbar[2].getId() + " " + plr.hotbar[3].getId() + " "
-                    + plr.hotbar[4].getId() + " " + plr.hotbar[5].getId() + " "
-                    + plr.hotbar[6].getId() + " " + plr.hotbar[7].getId() + " "
-                    + plr.hotbar[8].getId());
+                    + plr.hotbar[0].getName() + " " + plr.hotbar[1].getName() + " "
+                    + plr.hotbar[2].getName() + " " + plr.hotbar[3].getName() + " "
+                    + plr.hotbar[4].getName() + " " + plr.hotbar[5].getName() + " "
+                    + plr.hotbar[6].getName() + " " + plr.hotbar[7].getName() + " "
+                    + plr.hotbar[8].getName());
 
             appendLine(sb, "Selected slot: index "
                     + plr.selectedSlot + " block "
-                    + plr.hotbar[plr.selectedSlot].getId());
+                    + plr.hotbar[plr.selectedSlot].getName());
         }
 
         appendLine(sb, "");

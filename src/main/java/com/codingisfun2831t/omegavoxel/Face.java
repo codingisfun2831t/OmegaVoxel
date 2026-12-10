@@ -32,4 +32,16 @@ public enum Face {
             default -> z;
         };
     }
+
+    public static Face fromString(String s) {
+        return switch (s) {
+            case "north" -> Face.BACK;
+            case "east" -> Face.RIGHT;
+            case "south" -> Face.FRONT;
+            case "west" -> Face.LEFT;
+            case "up" -> Face.TOP;
+            case "down" -> Face.BOTTOM;
+            default -> throw new IllegalArgumentException("Bad string!");
+        };
+    }
 }
