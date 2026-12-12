@@ -649,7 +649,7 @@ public class OmegaVoxel implements Runnable {
             return;
         }
 
-        if (action == GLFW.GLFW_PRESS && level != null) {
+        if (action == GLFW.GLFW_PRESS && level != null && hitResult.hit) {
             switch (button) {
                 case GLFW.GLFW_MOUSE_BUTTON_LEFT:
                     level.setBlock(
