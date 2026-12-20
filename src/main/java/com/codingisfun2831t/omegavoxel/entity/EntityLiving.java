@@ -3,7 +3,7 @@ package com.codingisfun2831t.omegavoxel.entity;
 import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelBase;
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
+import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 
 public abstract class EntityLiving extends Entity {
     public float xa;
@@ -39,7 +39,7 @@ public abstract class EntityLiving extends Entity {
     }
 
     @Override
-    public void render(Renderer r, float t, boolean interpolated) {
+    public void render(IMRenderer r, float t, boolean interpolated) {
         r.bind((Texture) null);
         r.c(255, 0, 0, 255);
 

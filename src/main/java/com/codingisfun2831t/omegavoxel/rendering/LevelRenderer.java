@@ -18,7 +18,7 @@ import java.util.List;
 
 public class LevelRenderer implements LevelListener {
     private Level lvl;
-    private Renderer r;
+    private IMRenderer r;
     private Options opts;
 
     private int xChunks;
@@ -35,7 +35,7 @@ public class LevelRenderer implements LevelListener {
         return (y * zChunks + z) * xChunks + x;
     }
 
-    public LevelRenderer(Renderer r, Options opts) {
+    public LevelRenderer(IMRenderer r, Options opts) {
         this.r = r;
         this.opts = opts;
     }
@@ -63,7 +63,6 @@ public class LevelRenderer implements LevelListener {
                     for (int z = 0; z < zChunks; z++) {
                         this.chunks[getChunkIndex(x, y, z)] = new RenderChunk(
                                 lvl,
-                                r,
                                 x * Level.CHUNK_SIZE,
                                 y * Level.CHUNK_SIZE,
                                 z * Level.CHUNK_SIZE,
@@ -77,7 +76,6 @@ public class LevelRenderer implements LevelListener {
         }
     }
 
-    private int vertexCount;
     public void render(Camera c, float t, boolean unpaused, boolean renderPlayer, boolean debug) {
         if (lvl == null) return;
 
@@ -113,12 +111,11 @@ public class LevelRenderer implements LevelListener {
 
         statChunksRendered = 0;
 
-        vertexCount = 0;
 
+        RenderChunk.setup(r, c);
         for (RenderChunk chunk : renderChunks) {
             statChunksRendered++;
             chunk.render(RenderPass.NORMAL);
-            vertexCount += chunk.getVertexCount();
         }
 
         GL11.glDepthMask(false);
@@ -126,6 +123,7 @@ public class LevelRenderer implements LevelListener {
             chunk.render(RenderPass.TRANSPARENT);
         }
         GL11.glDepthMask(true);
+        RenderChunk.finish();
 
         GL11.glDisable(GL11.GL_FOG);
 
@@ -199,7 +197,7 @@ public class LevelRenderer implements LevelListener {
         r.v(x0, y1, z0);
         r.v(x0, y1, z1);
 
-        r.flush();
+        r.end();
 
         GL11.glDepthMask(true);
     }
@@ -286,7 +284,7 @@ public class LevelRenderer implements LevelListener {
         r.v(x0, eye, z1);
         r.v(x0, eye, z0);
 
-        r.flush();
+        r.end();
 
         GL11.glDepthMask(true);
     }
@@ -356,9 +354,5 @@ public class LevelRenderer implements LevelListener {
 
     public int getChunkCount() {
         return chunks.length;
-    }
-
-    public int getVertexCount() {
-        return vertexCount;
     }
 }

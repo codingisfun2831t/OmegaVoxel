@@ -6,11 +6,11 @@ import com.codingisfun2831t.omegavoxel.ui.Color;
 import org.lwjgl.opengl.GL11;
 
 public class FontRenderer {
-    private Renderer r;
+    private IMRenderer r;
     private Texture font;
     private int[] widths;
 
-    public FontRenderer(Renderer r, Textures t) {
+    public FontRenderer(IMRenderer r, Textures t) {
         this.r = r;
         this.font = t.load("font/default.png");
 
@@ -70,7 +70,7 @@ public class FontRenderer {
             x += widths[c];
         }
 
-        r.flush();
+        r.end();
     }
 
     public int measureText(String text) {

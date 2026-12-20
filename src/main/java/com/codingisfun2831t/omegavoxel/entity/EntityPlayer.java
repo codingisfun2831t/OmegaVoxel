@@ -3,7 +3,7 @@ package com.codingisfun2831t.omegavoxel.entity;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelHuman;
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
+import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,7 +107,7 @@ public class EntityPlayer extends EntityLiving {
     public void tick() { // stop deleting
     }
 
-    public void render(Renderer r, float t, boolean interpolated) {
+    public void render(IMRenderer r, float t, boolean interpolated) {
         if (model instanceof ModelHuman human) {
             float speed = (float) Math.sqrt(xd * xd + zd * zd);
             float swing = (float) Math.sin(walkTime);

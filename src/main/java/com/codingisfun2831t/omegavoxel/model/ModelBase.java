@@ -1,6 +1,6 @@
 package com.codingisfun2831t.omegavoxel.model;
 
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
+import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
@@ -11,7 +11,7 @@ public class ModelBase {
 
     public float yawRotation = 0.0f;
 
-    public void render(Renderer r, float x, float y, float z) {
+    public void render(IMRenderer r, float x, float y, float z) {
         GL11.glMatrixMode(GL11.GL_MODELVIEW);
         GL11.glPushMatrix();
         
@@ -22,7 +22,7 @@ public class ModelBase {
             part.render(r, x, y, z);
         }
 
-        r.flush();
+        r.end();
 
         GL11.glPopMatrix();
     }

@@ -1,11 +1,8 @@
 package com.codingisfun2831t.omegavoxel.level.block.model;
 
-import com.codingisfun2831t.omegavoxel.Face;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.assets.data.Registries;
 import com.codingisfun2831t.omegavoxel.assets.data.RegistryKey;
-import com.codingisfun2831t.omegavoxel.level.Level;
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
 
 import java.util.*;
 

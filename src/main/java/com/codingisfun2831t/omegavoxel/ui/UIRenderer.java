@@ -3,7 +3,7 @@ package com.codingisfun2831t.omegavoxel.ui;
 import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.rendering.FontRenderer;
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
+import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import com.codingisfun2831t.omegavoxel.rendering.ScaledResolution;
 import org.joml.Vector2i;
 import org.lwjgl.opengl.GL11;
@@ -11,13 +11,13 @@ import org.lwjgl.opengl.GL11;
 import java.util.Stack;
 
 public class UIRenderer {
-    private Renderer r;
+    private IMRenderer r;
     private FontRenderer text;
 
     private Vector2i translation;
     private Stack<Vector2i> translations;
 
-    public UIRenderer(Renderer r, FontRenderer text) {
+    public UIRenderer(IMRenderer r, FontRenderer text) {
         this.r = r;
         this.text = text;
         translations = new Stack<>();
@@ -171,7 +171,7 @@ public class UIRenderer {
 
         x += translation.x;
         y += translation.y;
-        r.flush();
+        r.end();
 
         GL11.glMatrixMode(GL11.GL_MODELVIEW);
         GL11.glPushMatrix();
@@ -186,7 +186,7 @@ public class UIRenderer {
         GL11.glEnable(GL11.GL_DEPTH_TEST);
 
         block.render(null, r, 0, 0, 0);
-        r.flush();
+        r.end();
 
         GL11.glDisable(GL11.GL_DEPTH_TEST);
 

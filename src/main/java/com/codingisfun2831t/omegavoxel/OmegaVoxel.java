@@ -96,7 +96,7 @@ public class OmegaVoxel implements Runnable {
     private boolean firstMouse = true;
 
     // Rendering
-    private Renderer r;
+    private IMRenderer r;
     private Camera cam;
     private LevelRenderer levelRenderer;
     private FontRenderer text;
@@ -369,6 +369,7 @@ public class OmegaVoxel implements Runnable {
         GLFW.glfwMakeContextCurrent(window);
         GL.createCapabilities();
 
+        GLFW.glfwSwapInterval(0);
         // Load options
         this.options = new Options(dataDir);
         try {
@@ -397,7 +398,7 @@ public class OmegaVoxel implements Runnable {
         }
 
         // Create/get other classes
-        this.r = Renderer.getInstance();
+        this.r = IMRenderer.getInstance();
         this.cam = new Camera(options);
         this.moveTimer = new Timer(60);
         this.tickTimer = new Timer(20);
@@ -460,7 +461,6 @@ public class OmegaVoxel implements Runnable {
             // Setup
             GL11.glClearColor(0.47f, 0.63f, 0.80f, 1.0f);
             GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
-            r.reset();
 
             // Update
             int ticks = moveTimer.update();
@@ -509,24 +509,23 @@ public class OmegaVoxel implements Runnable {
                 levelRenderer.render(cam, moveTimer.getPartialTick(), unpaused(), thirdPerson, showDebugInfo);
                 levelRenderer.drawSelectionBox(hitResult);
 
-                r.flush();
+                r.end();
             }
 
             // render UI
             this.uiRenderer.begin(res);
             if (level != null) hud.render(uiRenderer);
-            r.flush();
+            r.end();
             if (currentScreen != null) currentScreen.render(uiRenderer);
             this.uiRenderer.end();
 
-            r.flush();
+            r.end();
 
             // finish
             GLFW.glfwSwapBuffers(window);
             GLFW.glfwPollEvents();
 
             frames++;
-            lastFrameVertexCount = r.getFrameVertexCount();
 
             long currentTime = System.currentTimeMillis();
             if (currentTime >= this._lastTime + 1000L) {
@@ -688,16 +687,6 @@ public class OmegaVoxel implements Runnable {
 
     public int getChunkCount() {
         return levelRenderer.getChunkCount();
-    }
-
-    public int getLevelVertexCount() {
-        return levelRenderer.getVertexCount();
-    }
-
-    private int lastFrameVertexCount;
-
-    public int getLastFrameVertexCount() {
-        return lastFrameVertexCount + getLevelVertexCount();
     }
     //endregion
 

@@ -13,7 +13,8 @@ import com.codingisfun2831t.omegavoxel.level.block.model.BlockModel;
 import com.codingisfun2831t.omegavoxel.level.block.model.BlockModelDef;
 import com.codingisfun2831t.omegavoxel.level.block.model.Cube;
 import com.codingisfun2831t.omegavoxel.level.block.model.CubeFace;
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
+import com.codingisfun2831t.omegavoxel.rendering.BaseRenderer;
+import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import com.codingisfun2831t.omegavoxel.ui.Color;
 
 import java.io.FileNotFoundException;
@@ -105,7 +106,7 @@ public class Block {
     private static final float ZBRIGHT = 0.8f;
     private static final float XBRIGHT = 0.6f;
 
-    protected void renderFace(Renderer r, int x, int y, int z, Cube cube, Face face, float b) {
+    protected void renderFace(BaseRenderer r, int x, int y, int z, Cube cube, Face face, float b) {
         CubeFace cubeFace = cube.getFace(face);
         int tex = model.getTexture(cubeFace.texture());
 
@@ -132,45 +133,51 @@ public class Block {
 
         switch (face) {
             case Face.FRONT:
-                r.vuv(x0, y0, z1, u0, v0);
-                r.vuv(x1, y0, z1, u1, v0);
-                r.vuv(x1, y1, z1, u1, v1);
-                r.vuv(x0, y1, z1, u0, v1);
+                r.quadxyzuv(
+                    x0, y0, z1, u0, v0,
+                    x1, y0, z1, u1, v0,
+                    x1, y1, z1, u1, v1,
+                    x0, y1, z1, u0, v1);
                 break;
             case Face.BACK:
-                r.vuv(x1, y0, z0, u0, v0);
-                r.vuv(x0, y0, z0, u1, v0);
-                r.vuv(x0, y1, z0, u1, v1);
-                r.vuv(x1, y1, z0, u0, v1);
+                r.quadxyzuv(
+                    x1, y0, z0, u0, v0,
+                    x0, y0, z0, u1, v0,
+                    x0, y1, z0, u1, v1,
+                    x1, y1, z0, u0, v1);
                 break;
             case Face.TOP:
-                r.vuv(x0, y1, z1, u0, v0);
-                r.vuv(x1, y1, z1, u1, v0);
-                r.vuv(x1, y1, z0, u1, v1);
-                r.vuv(x0, y1, z0, u0, v1);
+                r.quadxyzuv(
+                    x0, y1, z1, u0, v0,
+                    x1, y1, z1, u1, v0,
+                    x1, y1, z0, u1, v1,
+                    x0, y1, z0, u0, v1);
                 break;
             case Face.BOTTOM:
-                r.vuv(x0, y0, z0, u0, v0);
-                r.vuv(x1, y0, z0, u1, v0);
-                r.vuv(x1, y0, z1, u1, v1);
-                r.vuv(x0, y0, z1, u0, v1);
+                r.quadxyzuv(
+                    x0, y0, z0, u0, v0,
+                    x1, y0, z0, u1, v0,
+                    x1, y0, z1, u1, v1,
+                    x0, y0, z1, u0, v1);
                 break;
             case Face.RIGHT:
-                r.vuv(x1, y0, z1, u0, v0);
-                r.vuv(x1, y0, z0, u1, v0);
-                r.vuv(x1, y1, z0, u1, v1);
-                r.vuv(x1, y1, z1, u0, v1);
+                r.quadxyzuv(
+                    x1, y0, z1, u0, v0,
+                    x1, y0, z0, u1, v0,
+                    x1, y1, z0, u1, v1,
+                    x1, y1, z1, u0, v1);
                 break;
             case Face.LEFT:
-                r.vuv(x0, y0, z0, u0, v0);
-                r.vuv(x0, y0, z1, u1, v0);
-                r.vuv(x0, y1, z1, u1, v1);
-                r.vuv(x0, y1, z0, u0, v1);
+                r.quadxyzuv(
+                    x0, y0, z0, u0, v0,
+                    x0, y0, z1, u1, v0,
+                    x0, y1, z1, u1, v1,
+                    x0, y1, z0, u0, v1);
                 break;
         }
     }
 
-    protected void renderCulledFace(Level l, Renderer r, int x, int y, int z, Cube cube, Face face) {
+    protected void renderCulledFace(Level l, BaseRenderer r, int x, int y, int z, Cube cube, Face face) {
         float b = 1.0F;
         CubeFace cubeFace = cube.getFace(face);
         if (l != null && cubeFace.cullface() != null) {
@@ -189,7 +196,7 @@ public class Block {
         renderFace(r, x, y, z, cube, face, b);
     }
 
-    private void renderCube(Level l, Renderer r, int x, int y, int z, Cube cube) {
+    private void renderCube(Level l, BaseRenderer r, int x, int y, int z, Cube cube) {
         renderCulledFace(l, r, x, y, z, cube, Face.FRONT);
         renderCulledFace(l, r, x, y, z, cube, Face.BACK);
         renderCulledFace(l, r, x, y, z, cube, Face.TOP);
@@ -206,7 +213,7 @@ public class Block {
      * @param y Y position.
      * @param z Z position.
      */
-    public void render(Level l, Renderer r, int x, int y, int z) {
+    public void render(Level l, BaseRenderer r, int x, int y, int z) {
         r.bind(textureAtlas.getAtlas());
 
         for (Cube cube : model.getCubes()) {
@@ -243,4 +250,7 @@ public class Block {
         return this == neighbor;
     }
 
+    public static void bindAtlas(BaseRenderer r) {
+        r.bind(textureAtlas.getAtlas());
+    }
 }

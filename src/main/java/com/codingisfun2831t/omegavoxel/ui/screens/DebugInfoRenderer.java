@@ -61,8 +61,6 @@ class DebugInfoRenderer {
         sep();
         leftString(Translations.get("debug.chunks"), game.getStatChunksBuilt(),
                 game.getChunkCount(), game.getStatChunksRendered());
-        leftString(Translations.get("debug.vertices.level"), game.getLevelVertexCount());
-        leftString(Translations.get("debug.vertices.total"), game.getLastFrameVertexCount());
 
         debugY = 2;
 

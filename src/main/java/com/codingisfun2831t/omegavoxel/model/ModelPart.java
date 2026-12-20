@@ -1,6 +1,6 @@
 package com.codingisfun2831t.omegavoxel.model;
 
-import com.codingisfun2831t.omegavoxel.rendering.Renderer;
+import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import org.lwjgl.opengl.GL11;
 
 public class ModelPart {
@@ -49,7 +49,7 @@ public class ModelPart {
         return this;
     }
 
-    public void render(Renderer r, float ox, float oy, float oz) {
+    public void render(IMRenderer r, float ox, float oy, float oz) {
         r.start(GL11.GL_QUADS);
         r.bind(tex);
         r.c(255, 255, 255, 255);
@@ -136,7 +136,7 @@ public class ModelPart {
         r.vuv(x0, y1, z1, lu1, lv0);
         r.vuv(x0, y1, z0, lu0, lv0);
 
-        r.flush();
+        r.end();
         GL11.glPopMatrix();
     }
 }

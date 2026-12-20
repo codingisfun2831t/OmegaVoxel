@@ -5,7 +5,7 @@ import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
 import com.codingisfun2831t.omegavoxel.level.chunk.Chunk;
-import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL33;
 
 public class RenderChunk {
     private int x0;
@@ -16,9 +16,9 @@ public class RenderChunk {
     private int z1;
 
     private Level lvl;
-    private Renderer r;
 
-    private int lists;
+    private VBO vbo1;
+    private VBO vbo2;
     private boolean dirty = true;
 
     public static final int MAX_UPDATES = 50;
@@ -27,7 +27,9 @@ public class RenderChunk {
 
     private int vertexCount = 0;
 
-    public RenderChunk(Level lvl, Renderer r, int x, int y, int z, Chunk chunk) {
+    private static ShaderProgram shaders;
+
+    public RenderChunk(Level lvl, int x, int y, int z, Chunk chunk) {
         this.x0 = x;
         this.y0 = y;
         this.z0 = z;
@@ -35,8 +37,8 @@ public class RenderChunk {
         this.y1 = y + chunk.height;
         this.z1 = z + chunk.depth;
         this.lvl = lvl;
-        this.r = r;
-        this.lists = GL11.glGenLists(2);
+        this.vbo1 = new VBO(2048);
+        this.vbo2 = new VBO(2048);
     }
 
     public void markDirty() {
@@ -44,8 +46,8 @@ public class RenderChunk {
     }
 
     private void rebuildPass(int idx, RenderPass pass) {
-        r.startList(lists+idx);
-        r.start(GL11.GL_QUADS);
+        VBO vbo = pass == RenderPass.NORMAL ? vbo1 : vbo2;
+        vbo.start(GL33.GL_TRIANGLES);
 
         for (int x = x0; x < x1; x++) {
             for (int y = y0; y < y1; y++) {
@@ -53,13 +55,12 @@ public class RenderChunk {
                     Block b = lvl.getBlock(x, y, z);
 
                     if (b != null && b.getRenderPass() == pass) {
-                        b.render(lvl, r, x, y, z);
+                        b.render(lvl, vbo, x, y, z);
                     }
                 }
             }
         }
-        r.flush();
-        vertexCount += r.endList();
+        vbo.end();
     }
 
     private boolean built;
@@ -73,7 +74,8 @@ public class RenderChunk {
     }
 
     public void destroy() {
-        GL11.glDeleteLists(lists, 2);
+        vbo1.destroy();
+        vbo2.destroy();
     }
 
     public void render(RenderPass pass) {
@@ -86,9 +88,9 @@ public class RenderChunk {
         if (!built) return;
 
         if (pass == RenderPass.NORMAL)
-            GL11.glCallList(this.lists);
+            vbo1.draw();
         else if (pass == RenderPass.TRANSPARENT) {
-            GL11.glCallList(this.lists+1);
+            vbo2.draw();
         }
     }
 
@@ -115,4 +117,15 @@ public class RenderChunk {
     public int getVertexCount() {
         return vertexCount;
     }
+
+    public static void setup(BaseRenderer r, Camera c) {
+        if (shaders == null) shaders = new ShaderProgram("/shaders/chunk.vert", "/shaders/chunk.frag");
+
+        GL33.glActiveTexture(GL33.GL_TEXTURE0);
+        Block.bindAtlas(r);
+        shaders.bind();
+        shaders.setUniform("uProjView", c.projection.mul(c.view));
+        shaders.setUniform("uTexture", 0);
+    }
+    public static void finish() { shaders.unbind(); }
 }
