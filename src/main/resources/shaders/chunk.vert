@@ -5,18 +5,17 @@ layout (location = 1) in vec4 aColor;
 layout (location = 2) in vec2 aTexCoord;
 
 uniform mat4 uProjView;
-uniform vec3 uChunkOffset;
-uniform vec3 uCameraPos; // Pass your camera's world (x, y, z) position here
+uniform vec3 uCameraPos;
 
 out vec4 vColor;
 out vec2 vTexCoord;
 out float vFogDist;
 
 void main() {
-    vec3 worldPos = aPos + uChunkOffset;
+    vec3 worldPos = aPos;
     gl_Position = uProjView * vec4(worldPos, 1.0);
 
     vColor = aColor;
     vTexCoord = aTexCoord;
-    vFogDist = distance(worldPos, uCameraPos); // Radial distance from camera
+    vFogDist = distance(worldPos, uCameraPos);
 }

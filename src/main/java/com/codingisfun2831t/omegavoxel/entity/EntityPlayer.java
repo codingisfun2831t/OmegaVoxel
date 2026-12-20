@@ -25,8 +25,7 @@ public class EntityPlayer extends EntityLiving {
         super(level);
         this.model = new ModelHuman();
 
-        w = 0.6F;
-        h = 1.8F;
+        setSize(0.6F, 1.8F);
         eyeHeight = 1.62f;
     }
 

@@ -59,8 +59,6 @@ public class VBO extends BaseRenderer {
     private void doubleCapacity() {
         capacity *= 2;
         buf = MemoryUtil.memRealloc(buf, capacity * STRIDE_BYTES);
-
-        System.out.println("Extended capactity [TEMP]");
     }
 
     @Override

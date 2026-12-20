@@ -503,7 +503,7 @@ public class OmegaVoxel implements Runnable {
                 GL11.glEnable(GL11.GL_CULL_FACE);
                 GL11.glEnable(GL11.GL_ALPHA_TEST);
                 levelRenderer.render(cam, moveTimer.getPartialTick(), unpaused(), thirdPerson, showDebugInfo);
-                levelRenderer.drawSelectionBox(hitResult);
+                levelRenderer.drawSelectionBox(cam, hitResult);
 
                 r.end();
             }
@@ -541,6 +541,8 @@ public class OmegaVoxel implements Runnable {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
+        BoxVBOs.destroy();
     }
     //endregion
     //region Event Handlers

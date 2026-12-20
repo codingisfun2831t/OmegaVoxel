@@ -108,12 +108,12 @@ public class UIRenderer {
         bottom += translation.y;
 
         r.bind((Texture) null);
-        r.start(GL11.GL_QUADS);
+        r.start(GL11.GL_TRIANGLES);
         r.c(color);
-        r.v2d(left, top);
-        r.v2d(right, top);
-        r.v2d(right, bottom);
-        r.v2d(left, bottom);
+        r.quadxy(left, top,
+                right, top,
+                right, bottom,
+                left, bottom);
     }
 
     public void drawTexturedRect(Texture tex, int left, int top, int right, int bottom, int u, int v, int uvWidth, int uvHeight) {
@@ -123,13 +123,13 @@ public class UIRenderer {
         bottom += translation.y;
 
         r.bind(tex);
-        r.start(GL11.GL_QUADS);
+        r.start(GL11.GL_TRIANGLES);
         r.c(255, 255, 255);
 
-        r.v2duv(left, top, u, v);
-        r.v2duv(right, top, u + uvWidth, v);
-        r.v2duv(right, bottom, u + uvWidth, v + uvHeight);
-        r.v2duv(left, bottom, u, v + uvHeight);
+        r.quadxyuv(left, top, u, v,
+                   right, top, u + uvWidth, v,
+                   right, bottom, u + uvWidth, v + uvHeight,
+                   left, bottom, u, v + uvHeight);
     }
 
     public void drawTexturedRect(Texture tex, Rectangle rect, int u, int v, int uvWidth, int uvHeight) {
@@ -153,13 +153,12 @@ public class UIRenderer {
         bottom += translation.y;
 
         r.bind((Texture) null);
-        r.start(GL11.GL_QUADS);
-        r.c(topColor);
-        r.v2d(left, top);
-        r.v2d(right, top);
-        r.c(bottomColor);
-        r.v2d(right, bottom);
-        r.v2d(left, bottom);
+        r.start(GL11.GL_TRIANGLES);
+
+        r.quadxyc(left, top, topColor,
+                  right, top, topColor,
+                  right, bottom, bottomColor,
+                  left, bottom, bottomColor);
     }
 
     public Texture loadTex(String path) {
@@ -185,6 +184,7 @@ public class UIRenderer {
 
         GL11.glEnable(GL11.GL_DEPTH_TEST);
 
+        r.start(GL11.GL_TRIANGLES);
         block.render(null, r, 0, 0, 0);
         r.end();
 

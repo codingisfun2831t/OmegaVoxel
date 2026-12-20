@@ -9,6 +9,7 @@ import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.LevelListener;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
 import com.codingisfun2831t.omegavoxel.options.Options;
+import com.codingisfun2831t.omegavoxel.ui.Color;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
@@ -133,72 +134,17 @@ public class LevelRenderer implements LevelListener {
             if (ent instanceof EntityPlayer && !renderPlayer) continue;
             ent.render(r, t, unpaused);
 
-            if (debug) drawHitbox(ent, t, unpaused);
+            if (debug) drawHitbox(c, ent, t, unpaused);
         }
     }
 
-    public void drawSelectionBox(HitResult h) {
+    public void drawSelectionBox(Camera c, HitResult h) {
         if (!h.hit) return;
 
-        float e = 0.002f;
-
-        float x0 = h.blockPos.x - e;
-        float y0 = h.blockPos.y - e;
-        float z0 = h.blockPos.z - e;
-        float x1 = h.blockPos.x + 1 + e;
-        float y1 = h.blockPos.y + 1 + e;
-        float z1 = h.blockPos.z + 1 + e;
-
-        r.bind((Texture) null);
-        r.c(0, 0, 0, 160);
-
-        GL11.glDepthMask(false);
-        GL11.glLineWidth(2.0f);
-
-        r.start(GL11.GL_LINES);
-
-        r.v(x0, y0, z0);
-        r.v(x1, y0, z0);
-
-        r.v(x1, y0, z0);
-        r.v(x1, y1, z0);
-
-        r.v(x1, y1, z0);
-        r.v(x0, y1, z0);
-
-        r.v(x0, y1, z0);
-        r.v(x0, y0, z0);
-
-        r.v(x0, y0, z1);
-        r.v(x1, y0, z1);
-
-        r.v(x1, y0, z1);
-        r.v(x1, y1, z1);
-
-        r.v(x1, y1, z1);
-        r.v(x0, y1, z1);
-
-        r.v(x0, y1, z1);
-        r.v(x0, y0, z1);
-
-        r.v(x0, y0, z0);
-        r.v(x0, y0, z1);
-
-        r.v(x1, y0, z0);
-        r.v(x1, y0, z1);
-
-        r.v(x1, y1, z0);
-        r.v(x1, y1, z1);
-
-        r.v(x0, y1, z0);
-        r.v(x0, y1, z1);
-
-        r.end();
-
-        GL11.glDepthMask(true);
+        BoxVBOs.render(BoxVBOs.UNIT_BOX, h.blockPos.x, h.blockPos.y, h.blockPos.z, c, Color.fromRGBA(0, 0, 0, 160));
     }
 
-    public void drawHitbox(Entity ent, float t, boolean unpaused) {
+    public void drawHitbox(Camera c, Entity ent, float t, boolean unpaused) {
         float e = 0.002f;
 
         float x, y, z;
@@ -221,50 +167,9 @@ public class LevelRenderer implements LevelListener {
         float y1 = y - e + ent.h;
         float z1 = z + (ent.w / 2) + e;
 
-        r.bind((Texture) null);
-        r.c(255, 255, 255);
-
-        GL11.glDepthMask(false);
-        GL11.glLineWidth(2.0f);
+        BoxVBOs.render(ent.renderHitbox, x0, y0, z0, c, Color.WHITE);
 
         r.start(GL11.GL_LINES);
-
-        r.v(x0, y0, z0);
-        r.v(x1, y0, z0);
-
-        r.v(x1, y0, z0);
-        r.v(x1, y1, z0);
-
-        r.v(x1, y1, z0);
-        r.v(x0, y1, z0);
-
-        r.v(x0, y1, z0);
-        r.v(x0, y0, z0);
-
-        r.v(x0, y0, z1);
-        r.v(x1, y0, z1);
-
-        r.v(x1, y0, z1);
-        r.v(x1, y1, z1);
-
-        r.v(x1, y1, z1);
-        r.v(x0, y1, z1);
-
-        r.v(x0, y1, z1);
-        r.v(x0, y0, z1);
-
-        r.v(x0, y0, z0);
-        r.v(x0, y0, z1);
-
-        r.v(x1, y0, z0);
-        r.v(x1, y0, z1);
-
-        r.v(x1, y1, z0);
-        r.v(x1, y1, z1);
-
-        r.v(x0, y1, z0);
-        r.v(x0, y1, z1);
-
         r.c(255, 0, 0);
 
         float eye = y0 + ent.eyeHeight;

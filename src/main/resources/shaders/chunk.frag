@@ -20,7 +20,6 @@ void main() {
 
     vec4 baseColor = texColor * vColor;
 
-    // Linear fog factor matching classic OpenGL GL_LINEAR fog
     float fogFactor = clamp((vFogDist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
 
     if (fogFactor >= 1.0) discard;

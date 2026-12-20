@@ -75,6 +75,14 @@ public abstract class BaseRenderer {
     }
 
     /**
+     * Add a 2d vertex (Z = 0.0f) with color.
+     */
+    public void v2dc(float x, float y, Color c) {
+        this.c(c);
+        this.v(x, y, 0.0f);
+    }
+
+    /**
      * Add a vertex with a specfic UV.
      */
     public void v2duv(float x, float y, int u, int v) {
@@ -132,5 +140,54 @@ public abstract class BaseRenderer {
         vuv(x0, y0, z0, u0, v0);
         vuv(x2, y2, z2, u2, v2);
         vuv(x3, y3, z3, u3, v3);
+    }
+
+    public void quadxyz(float x0, float y0, float z0,
+                        float x1, float y1, float z1,
+                        float x2, float y2, float z2,
+                        float x3, float y3, float z3) {
+        v(x0, y0, z0);
+        v(x1, y1, z1);
+        v(x2, y2, z2);
+        v(x0, y0, z0);
+        v(x2, y2, z2);
+        v(x3, y3, z3);
+    }
+
+    public void quadxy(float x0, float y0,
+                       float x1, float y1,
+                       float x2, float y2,
+                       float x3, float y3) {
+        v2d(x0, y0);
+        v2d(x1, y1);
+        v2d(x2, y2);
+        v2d(x0, y0);
+        v2d(x2, y2);
+        v2d(x3, y3);
+    }
+
+    public void quadxyc(float x0, float y0, Color c0,
+                       float x1, float y1, Color c1,
+                       float x2, float y2, Color c2,
+                       float x3, float y3, Color c3) {
+        v2dc(x0, y0, c0);
+        v2dc(x1, y1, c1);
+        v2dc(x2, y2, c2);
+
+        v2dc(x0, y0, c0);
+        v2dc(x2, y2, c2);
+        v2dc(x3, y3, c3);
+    }
+
+    public void quadxyuv(float x0, float y0, int u0, int v0,
+                         float x1, float y1, int u1, int v1,
+                         float x2, float y2, int u2, int v2,
+                         float x3, float y3, int u3, int v3) {
+        v2duv(x0, y0, u0, v0);
+        v2duv(x1, y1, u1, v1);
+        v2duv(x2, y2, u2, v2);
+        v2duv(x0, y0, u0, v0);
+        v2duv(x2, y2, u2, v2);
+        v2duv(x3, y3, u3, v3);
     }
 }

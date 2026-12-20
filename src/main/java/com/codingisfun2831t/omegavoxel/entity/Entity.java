@@ -4,6 +4,7 @@ import com.codingisfun2831t.omegavoxel.AABB;
 import com.codingisfun2831t.omegavoxel.NBTCompoundHelper;
 import com.codingisfun2831t.omegavoxel.NBTParseException;
 import com.codingisfun2831t.omegavoxel.level.Level;
+import com.codingisfun2831t.omegavoxel.rendering.BoxVBOs;
 import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import net.querz.nbt.tag.CompoundTag;
 import org.joml.Vector3f;
@@ -46,11 +47,14 @@ public abstract class Entity {
      */
     public AABB bb;
 
+    public BoxVBOs.Box renderHitbox;
+
     public boolean onGround = false;
 
     public Entity(Level level) {
         this.level = level;
         setPos(0, 0, 0);
+        setSize(1.0F, 1.0F);
     }
 
     public float w = 1.0F;
@@ -65,6 +69,12 @@ public abstract class Entity {
         this.y = y;
         this.z = z;
         this.bb = new AABB(x - w / 2, y, z - w / 2, x + w / 2, y + h, z + w / 2);
+    }
+
+    protected void setSize(float width, float height) {
+        this.w = width;
+        this.h = height;
+        renderHitbox = new BoxVBOs.Box(width, height, width);
     }
 
     /**

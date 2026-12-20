@@ -1,5 +1,7 @@
 package com.codingisfun2831t.omegavoxel.ui;
 
+import org.joml.Vector4f;
+
 public class Color {
     public static final Color BLACK = Color.fromRGB(0, 0, 0);
     public static final Color WHITE = Color.fromRGB(255, 255, 255);
@@ -72,6 +74,15 @@ public class Color {
                 (int) (getGreen() * f),
                 (int) (getBlue() * f),
                 getAlpha()
+        );
+    }
+
+    public Vector4f vec4f() {
+        return new Vector4f(
+                (float) getRed() / 255f,
+                (float) getGreen() / 255f,
+                (float) getBlue() / 255f,
+                (float) getAlpha() / 255f
         );
     }
 }
