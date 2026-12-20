@@ -9,6 +9,7 @@ import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.LevelListener;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
 import com.codingisfun2831t.omegavoxel.options.Options;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
@@ -76,6 +77,7 @@ public class LevelRenderer implements LevelListener {
         }
     }
 
+    private static final Matrix4f projView = new Matrix4f();
     public void render(Camera c, float t, boolean unpaused, boolean renderPlayer, boolean debug) {
         if (lvl == null) return;
 
@@ -104,15 +106,11 @@ public class LevelRenderer implements LevelListener {
                     + (y - c.position.y) * direction.y
                     + (z - c.position.z) * direction.z;
         }));
-
-        GL11.glEnable(GL11.GL_FOG);
-        GL11.glFogf(GL11.GL_FOG_START, render - 32);
-        GL11.glFogf(GL11.GL_FOG_END, render - 16);
-
         statChunksRendered = 0;
 
 
-        RenderChunk.setup(r, c);
+        projView.set(c.projection).mul(c.view);
+        RenderChunk.setup(projView, r, c, render - 32, render - 16,0.47f, 0.63f, 0.80f);
         for (RenderChunk chunk : renderChunks) {
             statChunksRendered++;
             chunk.render(RenderPass.NORMAL);
@@ -124,8 +122,6 @@ public class LevelRenderer implements LevelListener {
         }
         GL11.glDepthMask(true);
         RenderChunk.finish();
-
-        GL11.glDisable(GL11.GL_FOG);
 
         // collect stats
         statChunksBuilt = 0;

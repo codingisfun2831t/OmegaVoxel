@@ -5,6 +5,8 @@ import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
 import com.codingisfun2831t.omegavoxel.level.chunk.Chunk;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.lwjgl.opengl.GL33;
 
 public class RenderChunk {
@@ -118,14 +120,21 @@ public class RenderChunk {
         return vertexCount;
     }
 
-    public static void setup(BaseRenderer r, Camera c) {
+
+    public static void setup(Matrix4f projView, BaseRenderer r, Camera c, float fogStart, float fogEnd, float fogRed, float fogGreen, float fogBlue) {
         if (shaders == null) shaders = new ShaderProgram("/shaders/chunk.vert", "/shaders/chunk.frag");
 
         GL33.glActiveTexture(GL33.GL_TEXTURE0);
         Block.bindAtlas(r);
         shaders.bind();
-        shaders.setUniform("uProjView", c.projection.mul(c.view));
+
+
+        shaders.setUniform("uProjView", projView);
         shaders.setUniform("uTexture", 0);
+        shaders.setUniform("uCameraPos", c.position);
+        shaders.setUniform("uFogStart", fogStart);
+        shaders.setUniform("uFogEnd", fogEnd);
+        shaders.setUniform("uFogColor", new Vector3f(fogRed, fogGreen, fogBlue));
     }
     public static void finish() { shaders.unbind(); }
 }
