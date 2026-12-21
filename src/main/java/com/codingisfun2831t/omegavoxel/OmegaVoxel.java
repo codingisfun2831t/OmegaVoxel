@@ -623,6 +623,8 @@ public class OmegaVoxel implements Runnable {
     }
 
     private void scroll(long window, double x, double y) {
+        if (player == null) return;
+
         player.selectedSlot -= y;
         if (player.selectedSlot < 0) player.selectedSlot = 9 + player.selectedSlot;
         if (player.selectedSlot > 8) player.selectedSlot = (player.selectedSlot - 9) % 9;

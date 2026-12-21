@@ -2,6 +2,7 @@
   "opaque": true,
   "model": "grass",
   "behaviors": [
-    { "type": "singletint", "color": "91BD59" }
+    { "type": "singletint", "color": "91BD59" },
+    { "type": "grassbehavior" }
   ]
 }

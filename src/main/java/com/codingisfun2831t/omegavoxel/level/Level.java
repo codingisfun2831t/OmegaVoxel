@@ -8,6 +8,7 @@ import com.codingisfun2831t.omegavoxel.entity.Entity;
 import com.codingisfun2831t.omegavoxel.entity.EntityPlayer;
 import com.codingisfun2831t.omegavoxel.entity.EntityRegistry;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
+import com.codingisfun2831t.omegavoxel.level.block.BlockContext;
 import com.codingisfun2831t.omegavoxel.level.chunk.Chunk;
 import net.querz.nbt.io.ParseException;
 import net.querz.nbt.tag.*;
@@ -16,10 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public class Level {
     private static Logger logger = LoggerFactory.getLogger(Level.class);
@@ -42,6 +40,8 @@ public class Level {
     private int getChunkIndex(int x, int y, int z) {
         return (y * zChunks + z) * xChunks + x;
     }
+
+    private Random tickRandom;
 
     private void setupChunks() {
         this.xChunks = (width + CHUNK_SIZE - 1) / CHUNK_SIZE;
@@ -69,6 +69,7 @@ public class Level {
         this.height = height;
         this.depth = depth;
         this.lightDepths = new int[width * depth];
+        this.tickRandom = new Random();
 
         setupChunks();
 
@@ -94,6 +95,7 @@ public class Level {
         this.width = tag.getInteger("Width");
         this.height = tag.getInteger("Height");
         this.depth = tag.getInteger("Depth");
+        this.tickRandom = new Random();
 
         setupChunks();
 
@@ -382,6 +384,22 @@ public class Level {
 
         for (Entity delete : del) {
             entityList.remove(delete);
+        }
+
+        for (Chunk chunk : chunks) {
+            if (chunk == null) return;
+
+            for (int i = 0; i < 5; i++) {
+                int x = tickRandom.nextInt(0, 16);
+                int y = tickRandom.nextInt(0, 16);
+                int z = tickRandom.nextInt(0, 16);
+                Block block = chunk.getAt(x, y, z);
+                if (block == null) continue;
+
+                BlockContext ctx = new BlockContext(tickRandom, this, block,
+                        chunk.x * CHUNK_SIZE + x, chunk.y * CHUNK_SIZE + y, chunk.z * CHUNK_SIZE + z);
+                block.randomTick(ctx);
+            }
         }
     }
 
