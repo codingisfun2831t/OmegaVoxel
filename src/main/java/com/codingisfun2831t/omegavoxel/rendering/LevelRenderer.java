@@ -20,7 +20,6 @@ import java.util.List;
 
 public class LevelRenderer implements LevelListener {
     private Level lvl;
-    private IMRenderer r;
     private Options opts;
 
     private int xChunks;
@@ -37,8 +36,7 @@ public class LevelRenderer implements LevelListener {
         return (y * zChunks + z) * xChunks + x;
     }
 
-    public LevelRenderer(IMRenderer r, Options opts) {
-        this.r = r;
+    public LevelRenderer(Options opts) {
         this.opts = opts;
     }
 
@@ -111,7 +109,7 @@ public class LevelRenderer implements LevelListener {
 
 
         projView.set(c.projection).mul(c.view);
-        RenderChunk.setup(projView, r, c, render - 32, render - 16,0.47f, 0.63f, 0.80f);
+        RenderChunk.setup(projView, c, render - 32, render - 16,0.47f, 0.63f, 0.80f);
         for (RenderChunk chunk : renderChunks) {
             statChunksRendered++;
             chunk.render(RenderPass.NORMAL);
@@ -163,29 +161,8 @@ public class LevelRenderer implements LevelListener {
         float x0 = x - (ent.w / 2) - e;
         float y0 = y - e;
         float z0 = z - (ent.w / 2) - e;
-        float x1 = x + (ent.w / 2) + e;
-        float y1 = y - e + ent.h;
-        float z1 = z + (ent.w / 2) + e;
 
         BoxVBOs.render(ent.renderHitbox, x0, y0, z0, c, Color.WHITE);
-
-        r.start(GL11.GL_LINES);
-        r.c(255, 0, 0);
-
-        float eye = y0 + ent.eyeHeight;
-        r.v(x0, eye, z0);
-        r.v(x1, eye, z0);
-
-        r.v(x1, eye, z0);
-        r.v(x1, eye, z1);
-
-        r.v(x1, eye, z1);
-        r.v(x0, eye, z1);
-
-        r.v(x0, eye, z1);
-        r.v(x0, eye, z0);
-
-        r.end();
 
         GL11.glDepthMask(true);
     }

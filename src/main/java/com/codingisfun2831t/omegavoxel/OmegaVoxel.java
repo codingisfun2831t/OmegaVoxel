@@ -98,7 +98,6 @@ public class OmegaVoxel implements Runnable {
     private boolean firstMouse = true;
 
     // Rendering
-    private IMRenderer r;
     private Camera cam;
     private LevelRenderer levelRenderer;
     private ScaledResolution res;
@@ -398,15 +397,13 @@ public class OmegaVoxel implements Runnable {
         }
 
         // Create/get other classes
-        this.r = IMRenderer.getInstance();
         this.cam = new Camera(options);
         this.moveTimer = new Timer(60);
         this.tickTimer = new Timer(20);
         this.assets = new Assets(dataDir);
         this.textures = new Textures(assets);
-        this.r.useTextures(textures);
         this.uiRenderer = new UIRenderer(this.textures);
-        this.levelRenderer = new LevelRenderer(r, options);
+        this.levelRenderer = new LevelRenderer(options);
         ModelPart.compileShaders();
         ModelBase.setupModels(textures);
 
@@ -505,18 +502,13 @@ public class OmegaVoxel implements Runnable {
                 GL11.glEnable(GL11.GL_ALPHA_TEST);
                 levelRenderer.render(cam, moveTimer.getPartialTick(), unpaused(), thirdPerson, showDebugInfo);
                 levelRenderer.drawSelectionBox(cam, hitResult);
-
-                r.end();
             }
 
             // render UI
             this.uiRenderer.begin(res);
             if (level != null) hud.render(uiRenderer);
-            r.end();
             if (currentScreen != null) currentScreen.render(uiRenderer);
             this.uiRenderer.end();
-
-            r.end();
 
             // finish
             GLFW.glfwSwapBuffers(window);
@@ -534,7 +526,6 @@ public class OmegaVoxel implements Runnable {
         }
 
         saveLevel();
-        r.destroy();
         GLFW.glfwDestroyWindow(window);
         GLFW.glfwTerminate();
         try {

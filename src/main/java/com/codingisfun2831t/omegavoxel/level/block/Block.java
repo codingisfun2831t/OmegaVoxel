@@ -14,7 +14,6 @@ import com.codingisfun2831t.omegavoxel.level.block.model.BlockModelDef;
 import com.codingisfun2831t.omegavoxel.level.block.model.Cube;
 import com.codingisfun2831t.omegavoxel.level.block.model.CubeFace;
 import com.codingisfun2831t.omegavoxel.rendering.BaseRenderer;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import com.codingisfun2831t.omegavoxel.ui.Color;
 
 import java.io.FileNotFoundException;

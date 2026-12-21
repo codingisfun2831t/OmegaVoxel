@@ -2,7 +2,6 @@ package com.codingisfun2831t.omegavoxel.model;
 
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import com.codingisfun2831t.omegavoxel.rendering.ShaderProgram;
 import com.codingisfun2831t.omegavoxel.rendering.VBO;
 import org.joml.Matrix4f;

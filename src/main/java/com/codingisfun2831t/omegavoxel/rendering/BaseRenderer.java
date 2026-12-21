@@ -93,8 +93,6 @@ public abstract class BaseRenderer {
      * Bind a certain texture.
      */
     public void bind(Texture texture) {
-        if (boundTexture != texture) end();
-
         if (texture == null) {
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             boundTexture = null;

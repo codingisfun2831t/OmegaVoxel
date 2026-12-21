@@ -6,7 +6,6 @@ import com.codingisfun2831t.omegavoxel.NBTCompoundHelper;
 import com.codingisfun2831t.omegavoxel.NBTParseException;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.rendering.BoxVBOs;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import net.querz.nbt.tag.CompoundTag;
 import org.joml.Vector3f;
 import org.slf4j.Logger;

@@ -1,10 +1,8 @@
 package com.codingisfun2831t.omegavoxel.entity;
 
 import com.codingisfun2831t.omegavoxel.Camera;
-import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelBase;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 
 public abstract class EntityLiving extends Entity {
     public float xa;

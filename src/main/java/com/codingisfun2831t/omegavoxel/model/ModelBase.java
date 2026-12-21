@@ -2,8 +2,6 @@ package com.codingisfun2831t.omegavoxel.model;
 
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;

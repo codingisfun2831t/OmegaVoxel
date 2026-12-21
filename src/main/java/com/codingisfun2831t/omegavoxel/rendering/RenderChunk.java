@@ -49,6 +49,7 @@ public class RenderChunk {
 
     private void rebuildPass(int idx, RenderPass pass) {
         VBO vbo = pass == RenderPass.NORMAL ? vbo1 : vbo2;
+        Block.bindAtlas(vbo);
         vbo.start(GL33.GL_TRIANGLES);
 
         for (int x = x0; x < x1; x++) {
@@ -89,9 +90,11 @@ public class RenderChunk {
 
         if (!built) return;
 
-        if (pass == RenderPass.NORMAL)
+        if (pass == RenderPass.NORMAL) {
+            Block.bindAtlas(vbo1);
             vbo1.draw();
-        else if (pass == RenderPass.TRANSPARENT) {
+        } else if (pass == RenderPass.TRANSPARENT) {
+            Block.bindAtlas(vbo2);
             vbo2.draw();
         }
     }
@@ -121,11 +124,10 @@ public class RenderChunk {
     }
 
 
-    public static void setup(Matrix4f projView, BaseRenderer r, Camera c, float fogStart, float fogEnd, float fogRed, float fogGreen, float fogBlue) {
+    public static void setup(Matrix4f projView, Camera c, float fogStart, float fogEnd, float fogRed, float fogGreen, float fogBlue) {
         if (shaders == null) shaders = new ShaderProgram("chunk");
 
         GL33.glActiveTexture(GL33.GL_TEXTURE0);
-        Block.bindAtlas(r);
         shaders.bind();
 
 

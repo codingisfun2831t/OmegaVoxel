@@ -3,7 +3,6 @@ package com.codingisfun2831t.omegavoxel.entity;
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelHuman;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
