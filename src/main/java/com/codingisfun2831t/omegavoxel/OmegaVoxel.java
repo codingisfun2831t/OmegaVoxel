@@ -99,7 +99,6 @@ public class OmegaVoxel implements Runnable {
     private IMRenderer r;
     private Camera cam;
     private LevelRenderer levelRenderer;
-    private FontRenderer text;
     private ScaledResolution res;
 
     // Timers
@@ -265,7 +264,7 @@ public class OmegaVoxel implements Runnable {
         screen.fixLayout(new LayoutContext() {
             @Override
             public int measureText(String text) {
-                return me.text.measureText(text);
+                return me.uiRenderer.measureText(text);
             }
         });
     }
@@ -369,7 +368,6 @@ public class OmegaVoxel implements Runnable {
         GLFW.glfwMakeContextCurrent(window);
         GL.createCapabilities();
 
-        GLFW.glfwSwapInterval(0);
         // Load options
         this.options = new Options(dataDir);
         try {
@@ -405,8 +403,7 @@ public class OmegaVoxel implements Runnable {
         this.assets = new Assets(dataDir);
         this.textures = new Textures(assets);
         this.r.useTextures(textures);
-        this.text = new FontRenderer(r, textures);
-        this.uiRenderer = new UIRenderer(r, text);
+        this.uiRenderer = new UIRenderer(this.textures);
         this.levelRenderer = new LevelRenderer(r, options);
 
         // Atlases

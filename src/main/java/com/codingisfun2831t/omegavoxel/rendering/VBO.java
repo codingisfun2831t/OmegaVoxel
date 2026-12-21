@@ -1,5 +1,6 @@
 package com.codingisfun2831t.omegavoxel.rendering;
 
+import com.codingisfun2831t.omegavoxel.assets.Texture;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryUtil;
@@ -9,6 +10,8 @@ import java.nio.ByteBuffer;
 public class VBO extends BaseRenderer {
     private int vaoId;
     private int vboId;
+
+    private boolean dynamic;
 
     private int capacity; // size of buffer
     private int vertexIndex;
@@ -21,9 +24,10 @@ public class VBO extends BaseRenderer {
     // U, V - float
     private static final int STRIDE_BYTES = 24;
 
-    public VBO(int initalCapacity) {
+    public VBO(int initalCapacity, boolean dynamic) {
 
         this.capacity = initalCapacity;
+        this.dynamic = dynamic;
 
         buf = MemoryUtil.memAlloc(capacity * STRIDE_BYTES);
         vaoId = GL33.glGenVertexArrays();
@@ -56,24 +60,45 @@ public class VBO extends BaseRenderer {
         GL33.glBindVertexArray(0);
     }
 
+    public VBO(int initalCapacity) {
+        this(initalCapacity, true);
+    }
+
     private void doubleCapacity() {
-        capacity *= 2;
-        buf = MemoryUtil.memRealloc(buf, capacity * STRIDE_BYTES);
+        int position = buf.position();
+        int newCapacity = capacity * 2;
+
+        buf = MemoryUtil.memRealloc(buf, newCapacity * STRIDE_BYTES);
+
+        buf.position(position);
+        buf.limit(buf.capacity());
+
+        capacity = newCapacity;
     }
 
     @Override
     public void start(int prim) {
         vertexIndex = 0;
+
         buf.clear();
+        buf.limit(buf.capacity());
+
         this.primitive = prim;
     }
 
     @Override
     public void end() {
         buf.flip();
+
         GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, vboId);
-        GL33.glBufferData(GL33.GL_ARRAY_BUFFER, buf, GL33.GL_STATIC_DRAW);
+        GL33.glBufferData(
+                GL33.GL_ARRAY_BUFFER,
+                buf,
+                dynamic ? GL33.GL_DYNAMIC_DRAW : GL33.GL_STATIC_DRAW
+        );
         GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, 0);
+
+        buf.clear();
     }
 
     @Override
@@ -110,7 +135,7 @@ public class VBO extends BaseRenderer {
 
         GL33.glBindVertexArray(vaoId);
 
-        GL11.glDrawArrays(primitive, 0, vertexIndex);
+        GL33.glDrawArrays(primitive, 0, vertexIndex);
 
         GL33.glBindVertexArray(0);
     }
@@ -118,5 +143,10 @@ public class VBO extends BaseRenderer {
     public void destroy() {
         GL33.glDeleteVertexArrays(vaoId);
         GL33.glDeleteBuffers(vboId);
+
+        if (buf != null) {
+            MemoryUtil.memFree(buf);
+            buf = null;
+        }
     }
 }

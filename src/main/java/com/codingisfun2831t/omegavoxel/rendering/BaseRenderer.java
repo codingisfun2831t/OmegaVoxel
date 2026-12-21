@@ -190,4 +190,8 @@ public abstract class BaseRenderer {
         v2duv(x2, y2, u2, v2);
         v2duv(x3, y3, u3, v3);
     }
+
+    public Texture getBoundTexture() {
+        return boundTexture;
+    }
 }

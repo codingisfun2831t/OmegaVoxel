@@ -1,11 +1,14 @@
 package com.codingisfun2831t.omegavoxel.ui;
 
+import com.codingisfun2831t.omegavoxel.rendering.ShaderProgram;
+import com.codingisfun2831t.omegavoxel.rendering.VBO;
 import org.joml.Vector2i;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Widget {
+
     private Rectangle bounds;
     public boolean hovered;
 

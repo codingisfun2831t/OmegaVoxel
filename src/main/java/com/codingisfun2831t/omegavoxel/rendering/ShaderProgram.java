@@ -75,6 +75,9 @@ public class ShaderProgram {
     public void setUniform(String name, int value) {
         glUniform1i(getUniformLocation(name), value);
     }
+    public void setUniform(String name, boolean value) {
+        setUniform(name, value ? 1 : 0);
+    }
 
     public void setUniform(String name, float value) {
         glUniform1f(getUniformLocation(name), value);

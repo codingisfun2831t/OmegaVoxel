@@ -1,45 +1,43 @@
 package com.codingisfun2831t.omegavoxel.ui;
 
 import com.codingisfun2831t.omegavoxel.assets.Texture;
+import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
-import com.codingisfun2831t.omegavoxel.rendering.FontRenderer;
-import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
-import com.codingisfun2831t.omegavoxel.rendering.ScaledResolution;
+import com.codingisfun2831t.omegavoxel.rendering.*;
+import org.joml.Matrix4f;
 import org.joml.Vector2i;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL33;
 
 import java.util.Stack;
 
 public class UIRenderer {
-    private IMRenderer r;
+    private ShaderProgram shaders;
+    private VBO vbo;
     private FontRenderer text;
 
     private Vector2i translation;
     private Stack<Vector2i> translations;
 
-    public UIRenderer(IMRenderer r, FontRenderer text) {
-        this.r = r;
-        this.text = text;
+    public UIRenderer(Textures t) {
+        this.vbo = new VBO(1024, true);
+        this.shaders = new ShaderProgram("/shaders/ui.vert", "/shaders/ui.frag");
+        this.text = new FontRenderer(vbo, t);
         translations = new Stack<>();
         translation = new Vector2i();
+
+        this.vbo.useTextures(t);
+    }
+
+    private void start() {
+        vbo.start(GL33.GL_TRIANGLES);
     }
 
     private ScaledResolution res;
     public void begin(ScaledResolution res) {
+        start();
         translations.clear();
         translation.set(0,0);
-
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        GL11.glEnable(GL11.GL_BLEND);
-
-        GL11.glMatrixMode(GL11.GL_PROJECTION);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, res.width, res.height, 0.0, -100.0, 100.0);
-
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glLoadIdentity();
 
         this.res = res;
     }
@@ -53,10 +51,51 @@ public class UIRenderer {
     }
 
     public void end() {
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glEnable(GL11.GL_CULL_FACE);
+        GL33.glDisable(GL33.GL_DEPTH_TEST);
+        GL33.glDisable(GL33.GL_CULL_FACE);
+        GL33.glDisable(GL33.GL_ALPHA_TEST);
+        GL33.glEnable(GL33.GL_BLEND);
 
-        GL11.glDisable(GL11.GL_BLEND);
+        Matrix4f mat = new Matrix4f();
+        mat.ortho2D(0.0f, res.width, res.height, 0.0f);
+        shaders.bind();
+        shaders.setUniform("uProjection", mat);
+        shaders.setUniform("uUseTexture", vbo.getBoundTexture() != null);
+
+        vbo.end();
+        vbo.draw();
+        shaders.unbind();
+
+        GL33.glEnable(GL33.GL_DEPTH_TEST);
+        GL33.glEnable(GL33.GL_CULL_FACE);
+
+        GL33.glDisable(GL33.GL_BLEND);
+    }
+
+    private void blockEnd(Matrix4f view) {
+        GL33.glDisable(GL33.GL_CULL_FACE);
+        GL33.glEnable(GL33.GL_BLEND);
+
+        Matrix4f projection = new Matrix4f()
+                .ortho(
+                        0.0f, res.width,
+                        res.height, 0.0f,
+                        -1000.0f, 1000.0f
+                );
+
+        Matrix4f combined = projection.mul(view);
+
+        shaders.bind();
+        shaders.setUniform("uProjection", combined);
+        shaders.setUniform("uUseTexture", vbo.getBoundTexture() != null);
+
+        vbo.end();
+        vbo.draw();
+
+        shaders.unbind();
+
+        GL33.glEnable(GL33.GL_CULL_FACE);
+        GL33.glDisable(GL33.GL_BLEND);
     }
 
     public void pushTranslation(Vector2i addition) {
@@ -73,27 +112,35 @@ public class UIRenderer {
     }
 
     public void drawText(int x, int y, String str) {
+        start();
         x += translation.x;
         y += translation.y;
         text.drawText(x, y, str);
+        end();
     }
 
     public void drawTextWithShadow(int x, int y, String str) {
+        start();
         x += translation.x;
         y += translation.y;
         text.drawTextWithShadow(x, y, str);
+        end();
     }
 
     public void drawCenteredTextWithShadow(int x, int y, String str) {
+        start();
         x += translation.x;
         y += translation.y;
         text.drawTextWithShadow(x - text.measureText(str) / 2, y, str);
+        end();
     }
 
     public void drawCenteredTextWithShadow(int x, int y, String str, Color clr) {
+        start();
         x += translation.x;
         y += translation.y;
         text.drawTextWithShadow(x - text.measureText(str) / 2, y, str, clr);
+        end();
     }
 
     public void drawRect(Rectangle rect, Color color) {
@@ -107,13 +154,14 @@ public class UIRenderer {
         right += translation.x;
         bottom += translation.y;
 
-        r.bind((Texture) null);
-        r.start(GL11.GL_TRIANGLES);
-        r.c(color);
-        r.quadxy(left, top,
+        vbo.bind((Texture) null);
+        start();
+        vbo.c(color);
+        vbo.quadxy(left, top,
                 right, top,
                 right, bottom,
                 left, bottom);
+        end();
     }
 
     public void drawTexturedRect(Texture tex, int left, int top, int right, int bottom, int u, int v, int uvWidth, int uvHeight) {
@@ -122,14 +170,15 @@ public class UIRenderer {
         right += translation.x;
         bottom += translation.y;
 
-        r.bind(tex);
-        r.start(GL11.GL_TRIANGLES);
-        r.c(255, 255, 255);
+        start();
+        vbo.bind(tex);
+        vbo.c(255, 255, 255);
 
-        r.quadxyuv(left, top, u, v,
+        vbo.quadxyuv(left, top, u, v,
                    right, top, u + uvWidth, v,
                    right, bottom, u + uvWidth, v + uvHeight,
                    left, bottom, u, v + uvHeight);
+        end();
     }
 
     public void drawTexturedRect(Texture tex, Rectangle rect, int u, int v, int uvWidth, int uvHeight) {
@@ -142,27 +191,27 @@ public class UIRenderer {
     }
 
     public void drawGradientRect(Rectangle rect, Color topColor, Color bottomColor) {
-        int left = rect.getLeft();
-        int right = rect.getRight();
-        int top = rect.getTop();
-        int bottom = rect.getBottom();
+        int left = rect.getLeft() + translation.x;
+        int right = rect.getRight() + translation.x;
+        int top = rect.getTop() + translation.y;
+        int bottom = rect.getBottom() + translation.y;
 
-        left += translation.x;
-        top += translation.y;
-        right += translation.x;
-        bottom += translation.y;
+        start();
 
-        r.bind((Texture) null);
-        r.start(GL11.GL_TRIANGLES);
+        vbo.bind((Texture) null);
 
-        r.quadxyc(left, top, topColor,
-                  right, top, topColor,
-                  right, bottom, bottomColor,
-                  left, bottom, bottomColor);
+        vbo.quadxyc(
+                left, top, topColor,
+                right, top, topColor,
+                right, bottom, bottomColor,
+                left, bottom, bottomColor
+        );
+
+        end();
     }
 
     public Texture loadTex(String path) {
-        return r.loadTex(path);
+        return vbo.loadTex(path);
     }
 
     public void drawBlock(Block block, int x, int y, int scale) {
@@ -170,23 +219,28 @@ public class UIRenderer {
 
         x += translation.x;
         y += translation.y;
-        r.end();
+
+        end();
 
         GL11.glMatrixMode(GL11.GL_MODELVIEW);
         GL11.glPushMatrix();
 
-        GL11.glTranslatef(x + scale / 2.0F, y + scale * 0.6f, 0.0F);
-        GL11.glScalef(scale, -scale, scale);
-        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-
-        GL11.glRotatef(30.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+        Matrix4f view = new Matrix4f()
+                .translate(
+                        x + scale * 0.7f,
+                        y + scale * 0.7f,
+                        0.0f
+                )
+                .rotateX((float) Math.toRadians(-30))
+                .rotateY((float) Math.toRadians(45))
+                .scale(scale, -scale, scale)
+                .translate(-0.5f, -0.5f, -0.5f);
 
         GL11.glEnable(GL11.GL_DEPTH_TEST);
 
-        r.start(GL11.GL_TRIANGLES);
-        block.render(null, r, 0, 0, 0);
-        r.end();
+        start();
+        block.render(null, vbo, 0, 0, 0);
+        blockEnd(view);
 
         GL11.glDisable(GL11.GL_DEPTH_TEST);
 

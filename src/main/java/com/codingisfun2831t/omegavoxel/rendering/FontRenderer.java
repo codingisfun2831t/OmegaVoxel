@@ -6,11 +6,11 @@ import com.codingisfun2831t.omegavoxel.ui.Color;
 import org.lwjgl.opengl.GL11;
 
 public class FontRenderer {
-    private IMRenderer r;
+    private BaseRenderer r;
     private Texture font;
     private int[] widths;
 
-    public FontRenderer(IMRenderer r, Textures t) {
+    public FontRenderer(BaseRenderer r, Textures t) {
         this.r = r;
         this.font = t.load("font/default.png");
 
@@ -53,15 +53,18 @@ public class FontRenderer {
         int u1 = u0 + 8;
         int v1 = v0 + 8;
 
-        r.bind(font);
-        r.start(GL11.GL_QUADS);
-        r.v2duv(x, y, u0, v0);
-        r.v2duv(x + 8, y, u1, v0);
-        r.v2duv(x + 8, y + 8, u1, v1);
-        r.v2duv(x, y + 8, u0, v1);
+        r.quadxyuv(
+                x, y, u0, v0,
+                x + 8, y, u1, v0,
+                x + 8, y + 8, u1, v1,
+                x, y + 8, u0, v1
+        );
     }
 
     public void renderText(int x, int y, String text) {
+
+        r.bind(font);
+
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
             if (c > 0xFF) c = '?';
@@ -69,8 +72,6 @@ public class FontRenderer {
             drawGlyph(x, y, c);
             x += widths[c];
         }
-
-        r.end();
     }
 
     public int measureText(String text) {
