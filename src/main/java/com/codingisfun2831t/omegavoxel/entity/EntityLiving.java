@@ -1,5 +1,6 @@
 package com.codingisfun2831t.omegavoxel.entity;
 
+import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelBase;
@@ -39,15 +40,12 @@ public abstract class EntityLiving extends Entity {
     }
 
     @Override
-    public void render(IMRenderer r, float t, boolean interpolated) {
-        r.bind((Texture) null);
-        r.c(255, 0, 0, 255);
-
+    public void render(Camera c, float t, boolean interpolated) {
         model.yawRotation = yaw;
 
         if (interpolated)
-            model.render(r, xo + (x - xo) * t, yo + (y - yo) * t, zo + (z - zo) * t);
+            model.render(c, xo + (x - xo) * t, yo + (y - yo) * t, zo + (z - zo) * t);
         else
-            model.render(r, x, y, z);
+            model.render(c, x, y, z);
     }
 }

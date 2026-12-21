@@ -1,6 +1,7 @@
 package com.codingisfun2831t.omegavoxel.entity;
 
 import com.codingisfun2831t.omegavoxel.AABB;
+import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.NBTCompoundHelper;
 import com.codingisfun2831t.omegavoxel.NBTParseException;
 import com.codingisfun2831t.omegavoxel.level.Level;
@@ -213,7 +214,7 @@ public abstract class Entity {
         return new AABB(pos.x - w / 2, pos.y, pos.z - w / 2, pos.x + w / 2, pos.y + h, pos.z + w / 2);
     }
 
-    public abstract void render(IMRenderer r, float t, boolean interpolated);
+    public abstract void render(Camera c, float t, boolean interpolated);
 
     public Level getLevel() {
         return level;

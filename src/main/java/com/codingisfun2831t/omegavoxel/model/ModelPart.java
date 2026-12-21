@@ -1,9 +1,16 @@
 package com.codingisfun2831t.omegavoxel.model;
 
+import com.codingisfun2831t.omegavoxel.Camera;
+import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
+import com.codingisfun2831t.omegavoxel.rendering.ShaderProgram;
+import com.codingisfun2831t.omegavoxel.rendering.VBO;
+import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
 public class ModelPart {
+    private static ShaderProgram shaders;
+
     public final float x;
     public final float y;
     public final float z;
@@ -23,8 +30,9 @@ public class ModelPart {
     public final int v;
 
     private String tex;
+    private VBO vbo;
 
-    public ModelPart(float x, float y, float z, int width, int height, int depth, int u, int v, String tex) {
+    public ModelPart(Textures textures, float x, float y, float z, int width, int height, int depth, int u, int v, String tex) {
         this.x = x / 16f;
         this.y = y / 16f;
         this.z = z / 16f;
@@ -34,6 +42,9 @@ public class ModelPart {
         this.u = u;
         this.v = v;
         this.tex = tex;
+        this.vbo = new VBO(64);
+        this.vbo.useTextures(textures);
+        build();
     }
 
     public ModelPart pivot(float pivotX, float pivotY, float pivotZ) {
@@ -49,26 +60,21 @@ public class ModelPart {
         return this;
     }
 
-    public void render(IMRenderer r, float ox, float oy, float oz) {
-        r.start(GL11.GL_QUADS);
-        r.bind(tex);
-        r.c(255, 255, 255, 255);
+    private void build() {
+        vbo.start(GL11.GL_TRIANGLES);
+        vbo.c(255, 255, 255, 255);
+        vbo.bind(tex);
 
         float w = (float) width / 16;
         float h = (float) height / 16;
         float d = (float) depth / 16;
 
-        float x0 = x - w / 2;
-        float y0 = y;
-        float z0 = z - d / 2;
-        float x1 = x + w / 2;
-        float y1 = y + h;
-        float z1 = z + d / 2;
-
-        GL11.glPushMatrix();
-        GL11.glTranslatef(pivotX, pivotY, pivotZ);
-        GL11.glRotatef(rotationPitch, 1.0F, 0.0f, 0.0f);
-        GL11.glTranslatef(-pivotX, -pivotY, -pivotZ);
+        float x0 = -w / 2;
+        float y0 = 0;
+        float z0 = -d / 2;
+        float x1 = w / 2;
+        float y1 = h;
+        float z1 = d / 2;
 
         int tu0 = u + depth + width;
         int tu1 = u + depth;
@@ -101,42 +107,78 @@ public class ModelPart {
         int bav1 = v + depth + height;
 
         // FRONT
-        r.vuv(x0, y0, z1, fu0, fv1);
-        r.vuv(x1, y0, z1, fu1, fv1);
-        r.vuv(x1, y1, z1, fu1, fv0);
-        r.vuv(x0, y1, z1, fu0, fv0);
+        vbo.quadxyzuv(
+                x0, y0, z1, fu0, fv1,
+                x1, y0, z1, fu1, fv1,
+                x1, y1, z1, fu1, fv0,
+                x0, y1, z1, fu0, fv0);
 
         // BACK
-        r.vuv(x1, y0, z0, bau0, bav1);
-        r.vuv(x0, y0, z0, bau1, bav1);
-        r.vuv(x0, y1, z0, bau1, bav0);
-        r.vuv(x1, y1, z0, bau0, bav0);
+        vbo.quadxyzuv(
+                x1, y0, z0, bau0, bav1,
+                x0, y0, z0, bau1, bav1,
+                x0, y1, z0, bau1, bav0,
+                x1, y1, z0, bau0, bav0);
 
         // TOP
-        r.vuv(x0, y1, z1, tu0, tv1);
-        r.vuv(x1, y1, z1, tu1, tv1);
-        r.vuv(x1, y1, z0, tu1, tv0);
-        r.vuv(x0, y1, z0, tu0, tv0);
+        vbo.quadxyzuv(
+                x0, y1, z1, tu0, tv1,
+                x1, y1, z1, tu1, tv1,
+                x1, y1, z0, tu1, tv0,
+                x0, y1, z0, tu0, tv0);
 
         // BOTTOM
-        r.vuv(x0, y0, z0, bu0, bv1);
-        r.vuv(x1, y0, z0, bu1, bv1);
-        r.vuv(x1, y0, z1, bu1, bv0);
-        r.vuv(x0, y0, z1, bu0, bv0);
+        vbo.quadxyzuv(
+                x0, y0, z0, bu0, bv1,
+                x1, y0, z0, bu1, bv1,
+                x1, y0, z1, bu1, bv0,
+                x0, y0, z1, bu0, bv0);
 
         // RIGHT
-        r.vuv(x1, y0, z1, ru0, rv1);
-        r.vuv(x1, y0, z0, ru1, rv1);
-        r.vuv(x1, y1, z0, ru1, rv0);
-        r.vuv(x1, y1, z1, ru0, rv0);
+        vbo.quadxyzuv(
+                x1, y0, z1, ru0, rv1,
+                x1, y0, z0, ru1, rv1,
+                x1, y1, z0, ru1, rv0,
+                x1, y1, z1, ru0, rv0);
 
         // LEFT
-        r.vuv(x0, y0, z0, lu0, lv1);
-        r.vuv(x0, y0, z1, lu1, lv1);
-        r.vuv(x0, y1, z1, lu1, lv0);
-        r.vuv(x0, y1, z0, lu0, lv0);
+        vbo.quadxyzuv(
+                x0, y0, z0, lu0, lv1,
+                x0, y0, z1, lu1, lv1,
+                x0, y1, z1, lu1, lv0,
+                x0, y1, z0, lu0, lv0);
 
-        r.end();
-        GL11.glPopMatrix();
+        vbo.end();
+    }
+
+    public void render(Camera c, float x, float y, float z, float yaw) {
+
+        Matrix4f model = new Matrix4f()
+                .translate(x, y, z)
+                .rotateY((float) Math.toRadians(-yaw))
+
+                .translate(pivotX, pivotY, pivotZ)
+                .rotateX((float) Math.toRadians(rotationPitch))
+                .translate(-pivotX, -pivotY, -pivotZ)
+
+                .translate(this.x, this.y, this.z);
+
+        // projection * view * model
+        Matrix4f mat = new Matrix4f(c.projection)
+                .mul(c.view)
+                .mul(model);
+
+        shaders.bind();
+        shaders.setUniform("uProjView", mat);
+        shaders.setUniform("uCameraPos", c.position);
+        vbo.bind(tex);
+
+        vbo.draw();
+
+        shaders.unbind();
+    }
+
+    public static void compileShaders() {
+        shaders = new ShaderProgram("model");
     }
 }

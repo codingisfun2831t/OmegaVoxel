@@ -1,5 +1,7 @@
 package com.codingisfun2831t.omegavoxel.model;
 
+import com.codingisfun2831t.omegavoxel.Camera;
+import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
 import org.lwjgl.opengl.GL11;
 
@@ -7,27 +9,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ModelBase {
+    public static ModelHuman human;
+
     protected final List<ModelPart> parts = new ArrayList<>();
 
     public float yawRotation = 0.0f;
 
-    public void render(IMRenderer r, float x, float y, float z) {
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPushMatrix();
-        
-        GL11.glTranslatef(x, y, z);
-        GL11.glRotatef(-yawRotation, 0.0f, 1.0f, 0.0f);
-
+    public void render(Camera c, float x, float y, float z) {
         for (ModelPart part : parts) {
-            part.render(r, x, y, z);
+            part.render(c, x, y, z, yawRotation);
         }
-
-        r.end();
-
-        GL11.glPopMatrix();
     }
 
     protected void part(ModelPart part) {
         parts.add(part);
+    }
+
+    public static void setupModels(Textures textures) {
+        human = new ModelHuman(textures);
     }
 }

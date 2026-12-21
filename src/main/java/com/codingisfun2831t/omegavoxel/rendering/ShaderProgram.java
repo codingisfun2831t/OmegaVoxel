@@ -37,6 +37,10 @@ public class ShaderProgram {
         glDeleteShader(fragId);
     }
 
+    public ShaderProgram(String name) {
+        this("/shaders/" + name + ".vert", "/shaders/" + name + ".frag");
+    }
+
     private int compileShader(String source, int type) {
         int id = glCreateShader(type);
         glShaderSource(id, source);

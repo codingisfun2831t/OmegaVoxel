@@ -21,7 +21,7 @@ public class UIRenderer {
 
     public UIRenderer(Textures t) {
         this.vbo = new VBO(1024, true);
-        this.shaders = new ShaderProgram("/shaders/ui.vert", "/shaders/ui.frag");
+        this.shaders = new ShaderProgram("ui");
         this.text = new FontRenderer(vbo, t);
         translations = new Stack<>();
         translation = new Vector2i();

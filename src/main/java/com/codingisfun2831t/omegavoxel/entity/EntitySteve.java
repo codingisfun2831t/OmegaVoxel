@@ -1,5 +1,6 @@
 package com.codingisfun2831t.omegavoxel.entity;
 
+import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelHuman;
 import com.codingisfun2831t.omegavoxel.rendering.IMRenderer;
@@ -20,7 +21,7 @@ public class EntitySteve extends EntityLiving {
 
     public EntitySteve(Level level) {
         super(level);
-        this.model = new ModelHuman();
+        this.model = ModelHuman.human;
 
         setSize(0.6F, 1.8F);
         eyeHeight = 1.62f;
@@ -50,7 +51,7 @@ public class EntitySteve extends EntityLiving {
         walkTime += speed * 2f;
     }
 
-    public void render(IMRenderer r, float t, boolean interpolated) {
+    public void render(Camera c, float t, boolean interpolated) {
         if (model instanceof ModelHuman human) {
             float speed = (float) Math.sqrt(xd * xd + zd * zd);
             float swing = (float) Math.sin(walkTime);
@@ -61,7 +62,7 @@ public class EntitySteve extends EntityLiving {
             human.setSwing(swing);
             human.setPitch(-pitch);
 
-            super.render(r, t, interpolated);
+            super.render(c, t, interpolated);
         }
     }
 }

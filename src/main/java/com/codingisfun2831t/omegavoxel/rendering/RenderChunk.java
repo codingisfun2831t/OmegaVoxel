@@ -122,7 +122,7 @@ public class RenderChunk {
 
 
     public static void setup(Matrix4f projView, BaseRenderer r, Camera c, float fogStart, float fogEnd, float fogRed, float fogGreen, float fogBlue) {
-        if (shaders == null) shaders = new ShaderProgram("/shaders/chunk.vert", "/shaders/chunk.frag");
+        if (shaders == null) shaders = new ShaderProgram("chunk");
 
         GL33.glActiveTexture(GL33.GL_TEXTURE0);
         Block.bindAtlas(r);

@@ -132,7 +132,7 @@ public class LevelRenderer implements LevelListener {
 
         for (Entity ent : lvl.getEntityList()) {
             if (ent instanceof EntityPlayer && !renderPlayer) continue;
-            ent.render(r, t, unpaused);
+            ent.render(c, t, unpaused);
 
             if (debug) drawHitbox(c, ent, t, unpaused);
         }

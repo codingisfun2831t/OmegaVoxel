@@ -8,6 +8,8 @@ import com.codingisfun2831t.omegavoxel.entity.EntityPlayer;
 import com.codingisfun2831t.omegavoxel.entity.EntitySteve;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
+import com.codingisfun2831t.omegavoxel.model.ModelBase;
+import com.codingisfun2831t.omegavoxel.model.ModelPart;
 import com.codingisfun2831t.omegavoxel.options.Options;
 import com.codingisfun2831t.omegavoxel.rendering.*;
 import com.codingisfun2831t.omegavoxel.ui.LayoutContext;
@@ -405,6 +407,8 @@ public class OmegaVoxel implements Runnable {
         this.r.useTextures(textures);
         this.uiRenderer = new UIRenderer(this.textures);
         this.levelRenderer = new LevelRenderer(r, options);
+        ModelPart.compileShaders();
+        ModelBase.setupModels(textures);
 
         // Atlases
         try {
