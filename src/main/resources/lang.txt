@@ -29,14 +29,11 @@ debug.nx = Negative X
 debug.pz = Positive Z
 debug.nz = Negative Z
 
-debug.chunks = Chunks: %d/%d built, %d rendered
-debug.vertices.level = Level vertices: %d
-debug.vertices.total = Last frame total vertices: %d
-
 # Options
 options.title = Options
 options.fov = FOV
 options.renderDist = Render Distance
+options.vSync = VSync
 
 # Blocks
 block.stone = Stone

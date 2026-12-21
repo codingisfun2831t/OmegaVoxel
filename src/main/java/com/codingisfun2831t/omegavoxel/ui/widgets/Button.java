@@ -6,16 +6,22 @@ import com.codingisfun2831t.omegavoxel.ui.UIRenderer;
 import com.codingisfun2831t.omegavoxel.ui.Widget;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.function.Consumer;
+
 public class Button extends Widget {
     public String text;
-    public Runnable action;
+    public Consumer<Button> action;
 
-    public Button(String text, int width, Runnable action) {
+    public Button(String text, int width, Consumer<Button> action) {
         super();
 
         this.text = text;
         this.action = action;
         setSize(width, 20);
+    }
+
+    public Button(String text, int width, Runnable action) {
+        this(text, width, (button) -> action.run());
     }
 
     @Override
@@ -25,7 +31,7 @@ public class Button extends Widget {
     }
 
     public void mouseClick(int x, int y, int button) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && action != null) action.run();
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && action != null) action.accept(this);
     }
 
     public static void drawButtonSprite(UIRenderer renderer, int index, Rectangle rect) {

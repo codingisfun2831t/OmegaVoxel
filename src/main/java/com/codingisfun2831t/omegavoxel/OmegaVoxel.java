@@ -377,6 +377,8 @@ public class OmegaVoxel implements Runnable {
             throw new RuntimeException(e);
         }
 
+        if (!options.vSyncOption.getValue()) GLFW.glfwSwapInterval(0);
+
         // Registries
         this.registries = new Registries();
 

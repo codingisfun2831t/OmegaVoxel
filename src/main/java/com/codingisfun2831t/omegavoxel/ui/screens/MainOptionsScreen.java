@@ -13,7 +13,8 @@ public class MainOptionsScreen extends BaseOptionsScreen {
     public Option<?>[] getOptions() {
         return new Option[] {
                 opts.fovOption,
-                opts.renderDistOption
+                opts.renderDistOption,
+                opts.vSyncOption
         };
     }
 

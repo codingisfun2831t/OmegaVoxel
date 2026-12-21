@@ -1,5 +1,7 @@
 package com.codingisfun2831t.omegavoxel.options;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,16 +12,24 @@ import java.util.Properties;
 public class Options {
     public IntOption fovOption;
     public IntOption renderDistOption;
+    public BoolOption vSyncOption;
     private Path optionsFile;
     private List<Option<?>> options;
 
     public Options(Path dataDir) {
         optionsFile = dataDir.resolve("options.txt");
         options = new ArrayList<>();
-        fovOption = new IntOption(70, "fov").range(30, 120);
-        options.add(fovOption);
-        renderDistOption = new IntOption(4, "renderDist").range(2, 16);
-        options.add(renderDistOption);
+        fovOption = opt(new IntOption(70, "fov").range(30, 120));
+        renderDistOption = opt(new IntOption(4, "renderDist").range(2, 16));
+        vSyncOption = opt(new BoolOption(true, "vSync"));
+        vSyncOption.onChanged((vSync) -> {
+            GLFW.glfwSwapInterval(vSync ? 1 : 0);
+        });
+    }
+
+    private <T extends Option<?>> T opt(T opt) {
+        options.add(opt);
+        return opt;
     }
 
     public void load() throws IOException {

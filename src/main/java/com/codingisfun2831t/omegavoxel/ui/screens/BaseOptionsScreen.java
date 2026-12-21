@@ -1,6 +1,7 @@
 package com.codingisfun2831t.omegavoxel.ui.screens;
 
 import com.codingisfun2831t.omegavoxel.Translations;
+import com.codingisfun2831t.omegavoxel.options.BoolOption;
 import com.codingisfun2831t.omegavoxel.options.IntOption;
 import com.codingisfun2831t.omegavoxel.options.Option;
 import com.codingisfun2831t.omegavoxel.options.Options;
@@ -61,6 +62,13 @@ public abstract class BaseOptionsScreen extends Screen {
                             intOpt.setValue(val);
                             slider.text = Translations.get(opt.getTranslationKey()) + ": " + opt.formatValue();
                         }));
+            } else if (opt instanceof BoolOption boolOpt) {
+                widget = new Button(
+                        Translations.get(opt.getTranslationKey()) + ": " + opt.formatValue(),
+                        OPTION_SIZE, (button) -> {
+                            boolOpt.toggle();
+                            button.text = Translations.get(opt.getTranslationKey()) + ": " + opt.formatValue();
+                        });
             } else {
                 continue;
             }
