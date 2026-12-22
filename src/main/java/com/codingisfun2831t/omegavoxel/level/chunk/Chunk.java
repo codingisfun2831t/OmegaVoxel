@@ -67,6 +67,14 @@ public class Chunk {
             throw new NBTParseException(tag, "Blocks", e.getMessage());
         }
 
+        int version;
+        try {
+            version = tag.getInteger("Version");
+        } catch (NBTParseException e) {
+            version = 0;
+        }
+        ChunkUpdates.ChunkUpdate update = ChunkUpdates.updateFor(version);
+
         palette = new Block[(int)Math.pow(2, data.bitsPerValue)];
         this.blockToID = new HashMap<>();
 
@@ -78,6 +86,9 @@ public class Chunk {
             NBTCompoundHelper blockTag = new NBTCompoundHelper("ChunkPalleteBlock", block);
 
             String id = blockTag.getString("Name");
+            if (update != null && update.blockMappings().containsKey(id))
+                id = update.blockMappings().get(id);
+
             Block b = Block.getBlock(RegistryKey.of(id));
             if (b == null) throw new NBTParseException(blockTag, "Name", "Unknown name: " + id);
 
@@ -90,6 +101,7 @@ public class Chunk {
         compress();
 
         CompoundTag tag = new CompoundTag();
+        tag.putInt("Version", ChunkUpdates.CURRENT_VERSION);
         data.putInTag(tag, "Blocks");
         tag.putInt("Bits", data.bitsPerValue);
 

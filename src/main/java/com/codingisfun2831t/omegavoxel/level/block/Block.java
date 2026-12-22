@@ -8,7 +8,6 @@ import com.codingisfun2831t.omegavoxel.assets.data.Registries;
 import com.codingisfun2831t.omegavoxel.assets.data.RegistryKey;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
-import com.codingisfun2831t.omegavoxel.level.block.behaviors.GrassBehavior;
 import com.codingisfun2831t.omegavoxel.level.block.behaviors.RandomTickBehavior;
 import com.codingisfun2831t.omegavoxel.level.block.behaviors.TintBehavior;
 import com.codingisfun2831t.omegavoxel.level.block.model.BlockModel;
@@ -43,7 +42,7 @@ public class Block {
     private List<BlockBehavior> behaviors;
     private static Map<RegistryKey<BlockDef>, Block> blocks = new HashMap<>();
 
-    public static Block STONE, DIRT, GRASS, COBBLESTONE, LOG, PLANKS,
+    public static Block STONE, DIRT, GRASS, COBBLESTONE, OAK_LOG, PLANKS,
         SAND, GRAVEL, BEDROCK, GLASS;
 
     public static Block getBlock(RegistryKey<BlockDef> reg) {
@@ -87,7 +86,7 @@ public class Block {
         DIRT = blocks.get(RegistryKey.of("dirt"));
         GRASS = blocks.get(RegistryKey.of("grass"));
         COBBLESTONE = blocks.get(RegistryKey.of("cobblestone"));
-        LOG = blocks.get(RegistryKey.of("log"));
+        OAK_LOG = blocks.get(RegistryKey.of("oak_log"));
         PLANKS = blocks.get(RegistryKey.of("planks"));
         SAND = blocks.get(RegistryKey.of("sand"));
         GRAVEL = blocks.get(RegistryKey.of("gravel"));

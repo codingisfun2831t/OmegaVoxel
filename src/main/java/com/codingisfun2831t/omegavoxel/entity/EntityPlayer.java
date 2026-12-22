@@ -16,7 +16,7 @@ public class EntityPlayer extends EntityLiving {
 
     public Block[] hotbar = new Block[] {
             Block.DIRT, Block.GRASS, Block.STONE, Block.COBBLESTONE,
-            Block.PLANKS, Block.LOG, Block.SAND, Block.GRAVEL, Block.BEDROCK
+            Block.PLANKS, Block.OAK_LOG, Block.SAND, Block.GRAVEL, Block.BEDROCK
     };
     public int selectedSlot = 0;
     private float walkTime;

@@ -1,0 +1,7 @@
+{
+  "parent": "templates/cube_column",
+  "textures": {
+    "0": "spruce_log_side",
+    "1": "log_top"
+  }
+}

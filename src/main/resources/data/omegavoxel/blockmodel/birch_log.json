@@ -1,7 +1,7 @@
 {
   "parent": "templates/cube_column",
   "textures": {
-    "0": "log_side",
+    "0": "birch_log_side",
     "1": "log_top"
   }
 }
