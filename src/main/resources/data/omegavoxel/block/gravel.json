@@ -1,4 +1,7 @@
 {
   "opaque": true,
-  "model": "gravel"
+  "model": "gravel",
+  "behaviors": [
+    { "type": "falling_block_behavior" }
+  ]
 }

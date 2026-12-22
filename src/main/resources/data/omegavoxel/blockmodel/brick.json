@@ -1,0 +1,6 @@
+{
+  "parent": "templates/cube_all",
+  "textures": {
+    "0": "brick"
+  }
+}

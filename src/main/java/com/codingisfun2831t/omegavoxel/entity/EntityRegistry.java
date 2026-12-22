@@ -25,5 +25,6 @@ public final class EntityRegistry {
     static {
         register("player", EntityPlayer.class);
         register("steve", EntitySteve.class);
+        register("falling_block", EntityFallingBlock.class);
     }
 }

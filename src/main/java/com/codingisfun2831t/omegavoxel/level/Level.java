@@ -263,15 +263,34 @@ public class Level {
         return chunk.getAt(x, y, z);
     }
 
+    private void checkNeighborForEvent(int x, int y, int z, Block oldBlock, Block newBlock, int nx, int ny, int nz) {
+        Block block = getBlock(nx, ny, nz);
+        if (block == null) return;
+
+        BlockContext ctx = new BlockContext(tickRandom, this, block,
+                nx, ny, nz);
+        block.neighborChanged(ctx, x, y, z, oldBlock, newBlock);
+    }
+
     public void setBlock(int x, int y, int z, Block block) {
         if (!inBounds(x, y, z)) return;
 
         Chunk chunk = getChunkForBlock(x, y, z);
-        x %= CHUNK_SIZE;
-        y %= CHUNK_SIZE;
-        z %= CHUNK_SIZE;
 
-        chunk.setAt(x, y, z, block);
+        int cx = x, cy = y, cz = z;
+        cx %= CHUNK_SIZE;
+        cy %= CHUNK_SIZE;
+        cz %= CHUNK_SIZE;
+
+        Block old = chunk.getAt(cx, cy, cz);
+        chunk.setAt(cx, cy, cz, block);
+
+        checkNeighborForEvent(x, y, z, old, block, x + 1, y, z);
+        checkNeighborForEvent(x, y, z, old, block, x - 1, y, z);
+        checkNeighborForEvent(x, y, z, old, block, x, y + 1, z);
+        checkNeighborForEvent(x, y, z, old, block, x, y - 1, z);
+        checkNeighborForEvent(x, y, z, old, block, x, y, z + 1);
+        checkNeighborForEvent(x, y, z, old, block, x, y, z - 1);
     }
 
     public void setFullLayers(int y, int size, Block b) {

@@ -36,12 +36,15 @@ options.renderDist = Render Distance
 options.vSync = VSync
 
 # Blocks
-block.stone = Stone
-block.grass = Grass
-block.dirt = Dirt
-block.cobblestone = Cobblestone
-block.log = Log
-block.planks = Planks
-block.sand = Sand
-block.gravel = Gravel
-block.bedrock = Bedrock
+block.omegavoxel.stone = Stone
+block.omegavoxel.grass = Grass
+block.omegavoxel.dirt = Dirt
+block.omegavoxel.cobblestone = Cobblestone
+block.omegavoxel.log = Log
+block.omegavoxel.planks = Planks
+block.omegavoxel.sand = Sand
+block.omegavoxel.gravel = Gravel
+block.omegavoxel.bedrock = Bedrock
+block.omegavoxel.tnt = TnT
+block.omegavoxel.glass = Glass
+block.omegavoxel.brick = Brick

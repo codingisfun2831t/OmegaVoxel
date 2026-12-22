@@ -126,7 +126,11 @@ public class Setup {
                     terrain("sand", 2, 1),
                     terrain("gravel", 3, 1),
                     terrain("bedrock", 1, 1),
-                    terrain("glass", 1, 3)
+                    terrain("glass", 1, 3),
+                    terrain("brick", 7, 0),
+                    terrain("tnt_side", 8, 0),
+                    terrain("tnt_top", 9, 0),
+                    terrain("tnt_bottom", 10, 0)
             ))
     );
 

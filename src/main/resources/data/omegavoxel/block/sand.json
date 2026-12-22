@@ -1,4 +1,7 @@
 {
   "opaque": true,
-  "model": "sand"
+  "model": "sand",
+  "behaviors": [
+    { "type": "falling_block_behavior" }
+  ]
 }

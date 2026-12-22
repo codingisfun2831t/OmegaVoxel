@@ -8,6 +8,7 @@ import com.codingisfun2831t.omegavoxel.assets.data.Registries;
 import com.codingisfun2831t.omegavoxel.assets.data.RegistryKey;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.level.RenderPass;
+import com.codingisfun2831t.omegavoxel.level.block.behaviors.NeighborChangedBehavior;
 import com.codingisfun2831t.omegavoxel.level.block.behaviors.RandomTickBehavior;
 import com.codingisfun2831t.omegavoxel.level.block.behaviors.TintBehavior;
 import com.codingisfun2831t.omegavoxel.level.block.model.BlockModel;
@@ -239,6 +240,14 @@ public class Block {
             if (!(behav instanceof RandomTickBehavior tickBehavior)) continue;
             if (!(tickBehavior.tick(ctx))) break;
         }
+    }
+
+    public void neighborChanged(BlockContext ctx, int nx, int ny, int nz, Block old, Block newBlock) {
+        for (BlockBehavior behav : behaviors) {
+            if (!(behav instanceof NeighborChangedBehavior tickBehavior)) continue;
+            if (!(tickBehavior.neighborChanged(ctx, nx, ny, nz, old, newBlock))) break;
+        }
+
     }
 
     public String getNameKey() {

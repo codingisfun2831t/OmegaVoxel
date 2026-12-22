@@ -6,6 +6,7 @@ import com.codingisfun2831t.omegavoxel.NBTCompoundHelper;
 import com.codingisfun2831t.omegavoxel.NBTParseException;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.rendering.BoxVBOs;
+import com.codingisfun2831t.omegavoxel.rendering.FogInfo;
 import net.querz.nbt.tag.CompoundTag;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -213,7 +214,7 @@ public abstract class Entity {
         return new AABB(pos.x - w / 2, pos.y, pos.z - w / 2, pos.x + w / 2, pos.y + h, pos.z + w / 2);
     }
 
-    public abstract void render(Camera c, float t, boolean interpolated);
+    public abstract void render(Camera c, FogInfo fog, float t, boolean interpolated);
 
     public Level getLevel() {
         return level;

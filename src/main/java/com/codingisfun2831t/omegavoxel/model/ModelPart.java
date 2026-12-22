@@ -2,9 +2,11 @@ package com.codingisfun2831t.omegavoxel.model;
 
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
+import com.codingisfun2831t.omegavoxel.rendering.FogInfo;
 import com.codingisfun2831t.omegavoxel.rendering.ShaderProgram;
 import com.codingisfun2831t.omegavoxel.rendering.VBO;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 public class ModelPart {
@@ -150,7 +152,7 @@ public class ModelPart {
         vbo.end();
     }
 
-    public void render(Camera c, float x, float y, float z, float yaw) {
+    public void render(Camera c, FogInfo fog, float x, float y, float z, float yaw) {
 
         Matrix4f model = new Matrix4f()
                 .translate(x, y, z)
@@ -169,7 +171,11 @@ public class ModelPart {
 
         shaders.bind();
         shaders.setUniform("uProjView", mat);
+        shaders.setUniform("uTexture", 0);
         shaders.setUniform("uCameraPos", c.position);
+        shaders.setUniform("uFogStart", fog.fogStart());
+        shaders.setUniform("uFogEnd", fog.fogEnd());
+        shaders.setUniform("uFogColor", new Vector3f(fog.fogRed(), fog.fogGreen(), fog.fogBlue()));
         vbo.bind(tex);
 
         vbo.draw();
@@ -178,6 +184,6 @@ public class ModelPart {
     }
 
     public static void compileShaders() {
-        shaders = new ShaderProgram("model");
+        shaders = new ShaderProgram("world");
     }
 }

@@ -2,6 +2,7 @@ package com.codingisfun2831t.omegavoxel.model;
 
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
+import com.codingisfun2831t.omegavoxel.rendering.FogInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,9 +14,9 @@ public class ModelBase {
 
     public float yawRotation = 0.0f;
 
-    public void render(Camera c, float x, float y, float z) {
+    public void render(Camera c, FogInfo fog, float x, float y, float z) {
         for (ModelPart part : parts) {
-            part.render(c, x, y, z, yawRotation);
+            part.render(c, fog, x, y, z, yawRotation);
         }
     }
 

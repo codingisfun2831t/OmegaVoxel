@@ -19,8 +19,8 @@ public class ShaderProgram {
     private final Map<String, Integer> uniformLocations = new HashMap<>();
 
     public ShaderProgram(String vertPath, String fragPath) {
-        int vertId = compileShader(loadResource(vertPath), GL_VERTEX_SHADER);
-        int fragId = compileShader(loadResource(fragPath), GL_FRAGMENT_SHADER);
+        int vertId = compileShader(vertPath, loadResource(vertPath), GL_VERTEX_SHADER);
+        int fragId = compileShader(fragPath, loadResource(fragPath), GL_FRAGMENT_SHADER);
 
         programId = glCreateProgram();
         glAttachShader(programId, vertId);
@@ -41,14 +41,14 @@ public class ShaderProgram {
         this("/shaders/" + name + ".vert", "/shaders/" + name + ".frag");
     }
 
-    private int compileShader(String source, int type) {
+    private int compileShader(String name, String source, int type) {
         int id = glCreateShader(type);
         glShaderSource(id, source);
         glCompileShader(id);
 
         if (glGetShaderi(id, GL_COMPILE_STATUS) == GL_FALSE) {
             String typeName = (type == GL_VERTEX_SHADER) ? "Vertex" : "Fragment";
-            throw new RuntimeException(typeName + " shader compile error:\n" + glGetShaderInfoLog(id));
+            throw new RuntimeException(typeName + " shader " + name + " compile error:\n" + glGetShaderInfoLog(id));
         }
         return id;
     }

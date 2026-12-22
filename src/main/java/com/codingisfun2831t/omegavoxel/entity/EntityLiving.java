@@ -3,6 +3,7 @@ package com.codingisfun2831t.omegavoxel.entity;
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelBase;
+import com.codingisfun2831t.omegavoxel.rendering.FogInfo;
 
 public abstract class EntityLiving extends Entity {
     public float xa;
@@ -38,12 +39,12 @@ public abstract class EntityLiving extends Entity {
     }
 
     @Override
-    public void render(Camera c, float t, boolean interpolated) {
+    public void render(Camera c, FogInfo fog, float t, boolean interpolated) {
         model.yawRotation = yaw;
 
         if (interpolated)
-            model.render(c, xo + (x - xo) * t, yo + (y - yo) * t, zo + (z - zo) * t);
+            model.render(c, fog, xo + (x - xo) * t, yo + (y - yo) * t, zo + (z - zo) * t);
         else
-            model.render(c, x, y, z);
+            model.render(c, fog, x, y, z);
     }
 }

@@ -2,7 +2,6 @@ package com.codingisfun2831t.omegavoxel.rendering;
 
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.HitResult;
-import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.entity.Entity;
 import com.codingisfun2831t.omegavoxel.entity.EntityPlayer;
 import com.codingisfun2831t.omegavoxel.level.Level;
@@ -109,7 +108,8 @@ public class LevelRenderer implements LevelListener {
 
 
         projView.set(c.projection).mul(c.view);
-        RenderChunk.setup(projView, c, render - 32, render - 16,0.47f, 0.63f, 0.80f);
+        FogInfo fog = new FogInfo(render - 32, render - 16,0.47f, 0.63f, 0.80f);
+        RenderChunk.setup(projView, c, fog);
         for (RenderChunk chunk : renderChunks) {
             statChunksRendered++;
             chunk.render(RenderPass.NORMAL);
@@ -130,7 +130,7 @@ public class LevelRenderer implements LevelListener {
 
         for (Entity ent : lvl.getEntityList()) {
             if (ent instanceof EntityPlayer && !renderPlayer) continue;
-            ent.render(c, t, unpaused);
+            ent.render(c, fog, t, unpaused);
 
             if (debug) drawHitbox(c, ent, t, unpaused);
         }

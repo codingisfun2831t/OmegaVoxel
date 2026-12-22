@@ -4,6 +4,7 @@ import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelHuman;
+import com.codingisfun2831t.omegavoxel.rendering.FogInfo;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -106,7 +107,7 @@ public class EntityPlayer extends EntityLiving {
     public void tick() { // stop deleting
     }
 
-    public void render(Camera c, float t, boolean interpolated) {
+    public void render(Camera c, FogInfo fog, float t, boolean interpolated) {
         if (model instanceof ModelHuman human) {
             float speed = (float) Math.sqrt(xd * xd + zd * zd);
             float swing = (float) Math.sin(walkTime);
@@ -117,7 +118,7 @@ public class EntityPlayer extends EntityLiving {
             human.setSwing(swing);
             human.setPitch(-pitch);
 
-            super.render(c, t, interpolated);
+            super.render(c, fog, t, interpolated);
         }
 
     }
