@@ -106,10 +106,8 @@ public class LevelRenderer implements LevelListener {
         }));
         statChunksRendered = 0;
 
-
-        projView.set(c.projection).mul(c.view);
         FogInfo fog = new FogInfo(render - 32, render - 16,0.47f, 0.63f, 0.80f);
-        RenderChunk.setup(projView, c, fog);
+        RenderChunk.setup(c.projView, c, fog);
         for (RenderChunk chunk : renderChunks) {
             statChunksRendered++;
             chunk.render(RenderPass.NORMAL);

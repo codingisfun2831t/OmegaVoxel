@@ -496,8 +496,7 @@ public class OmegaVoxel implements Runnable {
 
             // render level
             if (level != null) {
-                cam.applyProjection(width, height);
-                cam.applyViewMatrix();
+                cam.setup(width, height);
 
                 GL11.glEnable(GL11.GL_DEPTH_TEST);
                 GL11.glEnable(GL11.GL_CULL_FACE);

@@ -81,14 +81,11 @@ public class BoxVBOs {
     }
 
     private static ShaderProgram shaders;
-    private static final Matrix4f projView = new Matrix4f();
 
     public static void render(Box box, float x, float y, float z, Camera cam, Color c) {
         if (shaders == null) shaders = new ShaderProgram("box");
         shaders.bind();
-
-        projView.set(cam.projection).mul(cam.view);
-        shaders.setUniform("uProjView", projView);
+        shaders.setUniform("uProjView", cam.projView);
         shaders.setUniform("uOffset", new Vector3f(x, y, z));
         shaders.setUniform("uColor", c.vec4f());
 
