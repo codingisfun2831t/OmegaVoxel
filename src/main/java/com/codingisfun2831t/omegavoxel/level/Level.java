@@ -291,6 +291,13 @@ public class Level {
         checkNeighborForEvent(x, y, z, old, block, x, y - 1, z);
         checkNeighborForEvent(x, y, z, old, block, x, y, z + 1);
         checkNeighborForEvent(x, y, z, old, block, x, y, z - 1);
+
+
+        if (block != null) {
+            BlockContext ctx = new BlockContext(tickRandom, this, block,
+                    x, y, z);
+            block.onPlaced(ctx);
+        }
     }
 
     public void setFullLayers(int y, int size, Block b) {
