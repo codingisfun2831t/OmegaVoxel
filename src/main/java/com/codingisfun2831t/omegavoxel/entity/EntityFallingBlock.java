@@ -49,12 +49,12 @@ public class EntityFallingBlock extends Entity {
                 .translate(this.x - 0.5F, this.y, this.z - 0.5F);
 
         // projection * view * model
-        Matrix4f mat = new Matrix4f(c.projection)
-                .mul(c.view)
-                .mul(model);
+        Matrix4f projView = new Matrix4f(c.projection)
+                .mul(c.view);
 
         shaders.bind();
-        shaders.setUniform("uProjView", mat);
+        shaders.setUniform("uProjView", projView);
+        shaders.setUniform("uModel", model);
         shaders.setUniform("uTexture", 0);
         shaders.setUniform("uCameraPos", c.position);
         shaders.setUniform("uFogStart", fog.fogStart());
