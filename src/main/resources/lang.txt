@@ -29,6 +29,8 @@ debug.nx = Negative X
 debug.pz = Positive Z
 debug.nz = Negative Z
 
+debug.chunks = %d/%d chunks built, %d chunks rendered
+
 # Options
 options.title = Options
 options.fov = FOV
