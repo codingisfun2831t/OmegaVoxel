@@ -18,7 +18,7 @@ public record GrassBehavior() implements RandomTickBehavior {
         int z = ctx.z();
 
         Block above = level.getBlock(x, y+1, z);
-        if (above != null && above.getRenderPass() != RenderPass.TRANSPARENT) {
+        if (blockBlocksGrass(above)) {
             level.setBlock(x, y, z, Block.DIRT);
             return false;
         }
@@ -28,10 +28,15 @@ public record GrassBehavior() implements RandomTickBehavior {
         int sz = random.nextInt(z - 1, z + 1);
 
         Block spread = level.getBlock(sx, sy, sz);
-        if (spread != null && spread == Block.DIRT) {
+        Block spreadAbove = level.getBlock(sx, sy + 1, sz);
+        if (spread != null && spread == Block.DIRT && !blockBlocksGrass(spreadAbove)) {
             level.setBlock(sx, sy, sz, ctx.block());
         }
 
         return true;
+    }
+
+    private boolean blockBlocksGrass(Block b) {
+        return b != null && b.getRenderPass() != RenderPass.TRANSPARENT;
     }
 }
