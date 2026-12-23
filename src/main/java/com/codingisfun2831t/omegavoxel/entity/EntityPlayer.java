@@ -5,9 +5,10 @@ import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.level.Level;
 import com.codingisfun2831t.omegavoxel.model.ModelHuman;
 import com.codingisfun2831t.omegavoxel.rendering.FogInfo;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static org.lwjgl.glfw.GLFW.*;
 
 /**
  * Represents the player, with all the info.
@@ -65,7 +66,7 @@ public class EntityPlayer extends EntityLiving {
     }
 
     private boolean isKeyDown(long window, int key) {
-        return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+        return glfwGetKey(window, key) == GLFW_PRESS;
     }
 
     public void input(long window) {
@@ -73,24 +74,24 @@ public class EntityPlayer extends EntityLiving {
         xa = 0.0f;
         ya = 0.0f;
 
-        if(isKeyDown(window, GLFW.GLFW_KEY_UP) || isKeyDown(window, GLFW.GLFW_KEY_W)) {
+        if(isKeyDown(window, GLFW_KEY_UP) || isKeyDown(window, GLFW_KEY_W)) {
             --ya;
         }
 
-        if(isKeyDown(window, GLFW.GLFW_KEY_DOWN) || isKeyDown(window, GLFW.GLFW_KEY_S)) {
+        if(isKeyDown(window, GLFW_KEY_DOWN) || isKeyDown(window, GLFW_KEY_S)) {
             ++ya;
         }
 
-        if(isKeyDown(window, GLFW.GLFW_KEY_LEFT) || isKeyDown(window, GLFW.GLFW_KEY_A)) {
+        if(isKeyDown(window, GLFW_KEY_LEFT) || isKeyDown(window, GLFW_KEY_A)) {
             ++xa;
         }
 
-        if(isKeyDown(window, GLFW.GLFW_KEY_RIGHT) || isKeyDown(window, GLFW.GLFW_KEY_D)) {
+        if(isKeyDown(window, GLFW_KEY_RIGHT) || isKeyDown(window, GLFW_KEY_D)) {
             --xa;
         }
 
         // jump
-        if(isKeyDown(window, GLFW.GLFW_KEY_SPACE) && this.onGround) {
+        if(isKeyDown(window, GLFW_KEY_SPACE) && this.onGround) {
             this.yd = 0.12F;
         }
     }

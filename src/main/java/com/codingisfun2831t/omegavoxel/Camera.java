@@ -4,7 +4,6 @@ import com.codingisfun2831t.omegavoxel.options.Options;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 public class Camera {
     public Vector3f position;

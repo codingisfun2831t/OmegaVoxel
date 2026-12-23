@@ -1,11 +1,11 @@
 package com.codingisfun2831t.omegavoxel.rendering;
 
 import com.codingisfun2831t.omegavoxel.assets.Texture;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
+
+import static org.lwjgl.opengl.GL33.*;
 
 public class VBO extends BaseRenderer {
     private int vaoId;
@@ -30,34 +30,34 @@ public class VBO extends BaseRenderer {
         this.dynamic = dynamic;
 
         buf = MemoryUtil.memAlloc(capacity * STRIDE_BYTES);
-        vaoId = GL33.glGenVertexArrays();
-        vboId = GL33.glGenBuffers();
+        vaoId = glGenVertexArrays();
+        vboId = glGenBuffers();
 
-        GL33.glBindVertexArray(vaoId);
-        GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, vboId);
+        glBindVertexArray(vaoId);
+        glBindBuffer(GL_ARRAY_BUFFER, vboId);
 
         // pos
-        GL33.glVertexAttribPointer(
-                0, 3, GL33.GL_FLOAT, false, STRIDE_BYTES, 0L
+        glVertexAttribPointer(
+                0, 3, GL_FLOAT, false, STRIDE_BYTES, 0L
         );
-        GL33.glEnableVertexAttribArray(0);
+        glEnableVertexAttribArray(0);
 
         // color
-        GL33.glVertexAttribPointer(
-                1, 4, GL33.GL_UNSIGNED_BYTE, true, STRIDE_BYTES,
+        glVertexAttribPointer(
+                1, 4, GL_UNSIGNED_BYTE, true, STRIDE_BYTES,
                 (long) (Float.BYTES * 3)
         );
-        GL33.glEnableVertexAttribArray(1);
+        glEnableVertexAttribArray(1);
 
         // UV
-        GL33.glVertexAttribPointer(
-                2, 2, GL33.GL_FLOAT, false, STRIDE_BYTES,
+        glVertexAttribPointer(
+                2, 2, GL_FLOAT, false, STRIDE_BYTES,
                 (long) (Float.BYTES * 3 + 4)
         );
-        GL33.glEnableVertexAttribArray(2);
+        glEnableVertexAttribArray(2);
 
-        GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, 0);
-        GL33.glBindVertexArray(0);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
     }
 
     public VBO(int initalCapacity) {
@@ -90,13 +90,13 @@ public class VBO extends BaseRenderer {
     public void end() {
         buf.flip();
 
-        GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, vboId);
-        GL33.glBufferData(
-                GL33.GL_ARRAY_BUFFER,
+        glBindBuffer(GL_ARRAY_BUFFER, vboId);
+        glBufferData(
+                GL_ARRAY_BUFFER,
                 buf,
-                dynamic ? GL33.GL_DYNAMIC_DRAW : GL33.GL_STATIC_DRAW
+                dynamic ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW
         );
-        GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, 0);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
 
         buf.clear();
     }
@@ -133,16 +133,16 @@ public class VBO extends BaseRenderer {
     public void draw() {
         if (vertexIndex == 0) return;
 
-        GL33.glBindVertexArray(vaoId);
+        glBindVertexArray(vaoId);
 
-        GL33.glDrawArrays(primitive, 0, vertexIndex);
+        glDrawArrays(primitive, 0, vertexIndex);
 
-        GL33.glBindVertexArray(0);
+        glBindVertexArray(0);
     }
 
     public void destroy() {
-        GL33.glDeleteVertexArrays(vaoId);
-        GL33.glDeleteBuffers(vboId);
+        glDeleteVertexArrays(vaoId);
+        glDeleteBuffers(vboId);
 
         if (buf != null) {
             MemoryUtil.memFree(buf);

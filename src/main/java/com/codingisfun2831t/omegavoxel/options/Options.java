@@ -1,13 +1,13 @@
 package com.codingisfun2831t.omegavoxel.options;
 
-import org.lwjgl.glfw.GLFW;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+
+import static org.lwjgl.glfw.GLFW.*;
 
 public class Options {
     public IntOption fovOption;
@@ -23,7 +23,7 @@ public class Options {
         renderDistOption = opt(new IntOption(4, "renderDist").range(2, 16));
         vSyncOption = opt(new BoolOption(true, "vSync"));
         vSyncOption.onChanged((vSync) -> {
-            GLFW.glfwSwapInterval(vSync ? 1 : 0);
+            glfwSwapInterval(vSync ? 1 : 0);
         });
     }
 

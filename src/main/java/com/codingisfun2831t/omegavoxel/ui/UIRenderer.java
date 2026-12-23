@@ -6,8 +6,8 @@ import com.codingisfun2831t.omegavoxel.level.block.Block;
 import com.codingisfun2831t.omegavoxel.rendering.*;
 import org.joml.Matrix4f;
 import org.joml.Vector2i;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL33;
+
+import static org.lwjgl.opengl.GL33.*;
 
 import java.util.Stack;
 
@@ -30,7 +30,7 @@ public class UIRenderer {
     }
 
     private void start() {
-        vbo.start(GL33.GL_TRIANGLES);
+        vbo.start(GL_TRIANGLES);
     }
 
     private ScaledResolution res;
@@ -51,10 +51,10 @@ public class UIRenderer {
     }
 
     public void end() {
-        GL33.glDisable(GL33.GL_DEPTH_TEST);
-        GL33.glDisable(GL33.GL_CULL_FACE);
-        GL33.glDisable(GL33.GL_ALPHA_TEST);
-        GL33.glEnable(GL33.GL_BLEND);
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);
+        glDisable(GL_ALPHA_TEST);
+        glEnable(GL_BLEND);
 
         Matrix4f mat = new Matrix4f();
         mat.ortho2D(0.0f, res.width, res.height, 0.0f);
@@ -66,15 +66,15 @@ public class UIRenderer {
         vbo.draw();
         shaders.unbind();
 
-        GL33.glEnable(GL33.GL_DEPTH_TEST);
-        GL33.glEnable(GL33.GL_CULL_FACE);
+        glEnable(GL_DEPTH_TEST);
+        glEnable(GL_CULL_FACE);
 
-        GL33.glDisable(GL33.GL_BLEND);
+        glDisable(GL_BLEND);
     }
 
     private void blockEnd(Matrix4f view) {
-        GL33.glDisable(GL33.GL_CULL_FACE);
-        GL33.glEnable(GL33.GL_BLEND);
+        glDisable(GL_CULL_FACE);
+        glEnable(GL_BLEND);
 
         Matrix4f projection = new Matrix4f()
                 .ortho(
@@ -94,8 +94,8 @@ public class UIRenderer {
 
         shaders.unbind();
 
-        GL33.glEnable(GL33.GL_CULL_FACE);
-        GL33.glDisable(GL33.GL_BLEND);
+        glEnable(GL_CULL_FACE);
+        glDisable(GL_BLEND);
     }
 
     public void pushTranslation(Vector2i addition) {
@@ -222,8 +222,8 @@ public class UIRenderer {
 
         end();
 
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPushMatrix();
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
 
         Matrix4f view = new Matrix4f()
                 .translate(
@@ -236,14 +236,14 @@ public class UIRenderer {
                 .scale(scale, -scale, scale)
                 .translate(-0.5f, -0.5f, -0.5f);
 
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        glEnable(GL_DEPTH_TEST);
 
         start();
         block.render(null, vbo, 0, 0, 0);
         blockEnd(view);
 
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        glDisable(GL_DEPTH_TEST);
 
-        GL11.glPopMatrix();
+        glPopMatrix();
     }
 }

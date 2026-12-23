@@ -22,9 +22,12 @@ import com.codingisfun2831t.omegavoxel.ui.screens.PauseMenu;
 import net.querz.nbt.io.NBTUtil;
 import net.querz.nbt.io.NamedTag;
 import net.querz.nbt.tag.CompoundTag;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.GL11;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine;
@@ -35,10 +38,14 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
+import java.nio.IntBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Properties;
+
+import static org.lwjgl.opengl.GL33.*;
+import static org.lwjgl.glfw.GLFW.*;
 
 /**
  * OmegaVoxel main class
@@ -85,8 +92,15 @@ public class OmegaVoxel implements Runnable {
 
     // window info
     private long window;
+
     private int width;
     private int height;
+
+    // saved xywh for fulscreen
+    private int savedX;
+    private int savedY;
+    private int savedW;
+    private int savedH;
 
     // mouse
     private float mouseX;
@@ -248,7 +262,7 @@ public class OmegaVoxel implements Runnable {
     }
 
     public void close() {
-        GLFW.glfwSetWindowShouldClose(window, true);
+        glfwSetWindowShouldClose(window, true);
     }
 
     //endregion
@@ -273,12 +287,12 @@ public class OmegaVoxel implements Runnable {
     public void navigateTo(Screen screen, boolean doInit) {
         currentScreen = screen;
         if (screen == null) {
-            GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_DISABLED);
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
             return;
         }
 
 
-        GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
         currentScreen.game = this;
         if (doInit) currentScreen.init();
@@ -361,12 +375,12 @@ public class OmegaVoxel implements Runnable {
 
 
         // Setup window
-        GLFW.glfwInit();
-        GLFW.glfwWindowHint(GLFW.GLFW_DEPTH_BITS, 24);
-        window = GLFW.glfwCreateWindow(width, height, TITLE, 0, 0);
+        glfwInit();
+        glfwWindowHint(GLFW_DEPTH_BITS, 24);
+        window = glfwCreateWindow(width, height, TITLE, 0, 0);
 
         // Setup GL
-        GLFW.glfwMakeContextCurrent(window);
+        glfwMakeContextCurrent(window);
         GL.createCapabilities();
 
         // Load options
@@ -377,7 +391,7 @@ public class OmegaVoxel implements Runnable {
             throw new RuntimeException(e);
         }
 
-        if (!options.vSyncOption.getValue()) GLFW.glfwSwapInterval(0);
+        if (!options.vSyncOption.getValue()) glfwSwapInterval(0);
 
         // Registries
         this.registries = new Registries();
@@ -431,32 +445,32 @@ public class OmegaVoxel implements Runnable {
         mouseY = 0;
 
         // events
-        GLFW.glfwSetFramebufferSizeCallback(window, this::onWindowResize);
-        GLFW.glfwSetCursorPosCallback(window, this::cursorMove);
-        GLFW.glfwSetKeyCallback(window, this::keyEvent);
-        GLFW.glfwSetScrollCallback(window,this::scroll);
-        GLFW.glfwSetMouseButtonCallback(window, this::mouseClick);
+        glfwSetFramebufferSizeCallback(window, this::onWindowResize);
+        glfwSetCursorPosCallback(window, this::cursorMove);
+        glfwSetKeyCallback(window, this::keyEvent);
+        glfwSetScrollCallback(window,this::scroll);
+        glfwSetMouseButtonCallback(window, this::mouseClick);
 
         // Display
-        GLFW.glfwShowWindow(window);
-        GLFW.glfwFocusWindow(window);
+        glfwShowWindow(window);
+        glfwFocusWindow(window);
 
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthFunc(GL11.GL_LEQUAL);
-        GL11.glEnable(GL11.GL_CULL_FACE);
-        GL11.glCullFace(GL11.GL_BACK);
-        GL11.glFrontFace(GL11.GL_CCW);
-        GL11.glAlphaFunc(GL11.GL_GREATER, 0.5f);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LEQUAL);
+        glEnable(GL_CULL_FACE);
+        glCullFace(GL_BACK);
+        glFrontFace(GL_CCW);
+        glAlphaFunc(GL_GREATER, 0.5f);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         // Loop
         logger.info("We're ready! Started in {} milliseconds",  (System.nanoTime() - startStartupTime) / 1e6);
-        while (!GLFW.glfwWindowShouldClose(window)) {
+        while (!glfwWindowShouldClose(window)) {
             RenderChunk.updatesThisFrame = 0;
 
             // Setup
-            GL11.glClearColor(0.47f, 0.63f, 0.80f, 1.0f);
-            GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+            glClearColor(0.47f, 0.63f, 0.80f, 1.0f);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
             // Update
             int ticks = moveTimer.update();
@@ -498,9 +512,9 @@ public class OmegaVoxel implements Runnable {
             if (level != null) {
                 cam.setup(width, height);
 
-                GL11.glEnable(GL11.GL_DEPTH_TEST);
-                GL11.glEnable(GL11.GL_CULL_FACE);
-                GL11.glEnable(GL11.GL_ALPHA_TEST);
+                glEnable(GL_DEPTH_TEST);
+                glEnable(GL_CULL_FACE);
+                glEnable(GL_ALPHA_TEST);
                 levelRenderer.render(cam, moveTimer.getPartialTick(), unpaused(), thirdPerson, showDebugInfo);
                 levelRenderer.drawSelectionBox(cam, hitResult);
             }
@@ -512,8 +526,8 @@ public class OmegaVoxel implements Runnable {
             this.uiRenderer.end();
 
             // finish
-            GLFW.glfwSwapBuffers(window);
-            GLFW.glfwPollEvents();
+            glfwSwapBuffers(window);
+            glfwPollEvents();
 
             frames++;
 
@@ -527,8 +541,8 @@ public class OmegaVoxel implements Runnable {
         }
 
         saveLevel();
-        GLFW.glfwDestroyWindow(window);
-        GLFW.glfwTerminate();
+        glfwDestroyWindow(window);
+        glfwTerminate();
         try {
             this.options.save();
         } catch (IOException e) {
@@ -543,7 +557,7 @@ public class OmegaVoxel implements Runnable {
         this.width = width;
         this.height = height;
 
-        GL11.glViewport(0, 0, width, height);
+        glViewport(0, 0, width, height);
         updateUiRes();
 
         resizeScreen(hud);
@@ -576,10 +590,12 @@ public class OmegaVoxel implements Runnable {
     }
 
     private void keyEvent(long windowHandle, int key, int scancode, int action, int mods) {
+        if (action != GLFW_PRESS) return;
+
         // Check if the Escape key was pressed
-        if (action == GLFW.GLFW_PRESS && level != null) {
+        if (level != null) {
             switch (key) {
-                case GLFW.GLFW_KEY_ESCAPE:
+                case GLFW_KEY_ESCAPE:
                     if (currentScreen != null && currentScreen.pausesGame()) {
                         navigateTo(null);
                     }
@@ -588,22 +604,22 @@ public class OmegaVoxel implements Runnable {
                     }
 
                     break;
-                case GLFW.GLFW_KEY_R: player.resetPos();  break;
-                case GLFW.GLFW_KEY_G:
+                case GLFW_KEY_R: player.resetPos();  break;
+                case GLFW_KEY_G:
                     EntitySteve steve = new EntitySteve(level);
                     steve.setPos(player.x, player.y + 5.0F, player.z);
                     level.spawnEntity(steve);
                     break;
-                case GLFW.GLFW_KEY_1: player.selectedSlot = 0; break;
-                case GLFW.GLFW_KEY_2: player.selectedSlot = 1; break;
-                case GLFW.GLFW_KEY_3: player.selectedSlot = 2; break;
-                case GLFW.GLFW_KEY_4: player.selectedSlot = 3; break;
-                case GLFW.GLFW_KEY_5: player.selectedSlot = 4; break;
-                case GLFW.GLFW_KEY_6: player.selectedSlot = 5; break;
-                case GLFW.GLFW_KEY_7: player.selectedSlot = 6; break;
-                case GLFW.GLFW_KEY_8: player.selectedSlot = 7; break;
-                case GLFW.GLFW_KEY_9: player.selectedSlot = 8; break;
-                case GLFW.GLFW_KEY_B:
+                case GLFW_KEY_1: player.selectedSlot = 0; break;
+                case GLFW_KEY_2: player.selectedSlot = 1; break;
+                case GLFW_KEY_3: player.selectedSlot = 2; break;
+                case GLFW_KEY_4: player.selectedSlot = 3; break;
+                case GLFW_KEY_5: player.selectedSlot = 4; break;
+                case GLFW_KEY_6: player.selectedSlot = 5; break;
+                case GLFW_KEY_7: player.selectedSlot = 6; break;
+                case GLFW_KEY_8: player.selectedSlot = 7; break;
+                case GLFW_KEY_9: player.selectedSlot = 8; break;
+                case GLFW_KEY_B:
                     if (currentScreen instanceof BlockSelectionScreen) {
                         navigateTo(null);
                     } else if (currentScreen == null) {
@@ -611,11 +627,17 @@ public class OmegaVoxel implements Runnable {
                     }
 
                     break;
-                case GLFW.GLFW_KEY_F3:
+                case GLFW_KEY_F3:
                     showDebugInfo = !showDebugInfo;
                     break;
-                case GLFW.GLFW_KEY_F5:
+                case GLFW_KEY_F5:
                     thirdPerson = !thirdPerson;
+                    break;
+            }
+        } else {
+            switch (key) {
+                case GLFW_KEY_F11:
+                    toggleFullscreen();
                     break;
             }
         }
@@ -632,18 +654,18 @@ public class OmegaVoxel implements Runnable {
     private static AABB placeBlockAABB = new AABB(0, 0, 0, 0, 0, 0);
     private void mouseClick(long windowHandle, int button, int action, int mods) {
         if (currentScreen != null) {
-            if (action == GLFW.GLFW_PRESS) {
+            if (action == GLFW_PRESS) {
                 currentScreen.mouseDown((int) mouseX, (int) mouseY, button);
-            } else if (action == GLFW.GLFW_RELEASE) {
+            } else if (action == GLFW_RELEASE) {
                 currentScreen.mouseUp((int) mouseX, (int) mouseY, button);
             }
 
             return;
         }
 
-        if (action == GLFW.GLFW_PRESS && level != null && hitResult.hit) {
+        if (action == GLFW_PRESS && level != null && hitResult.hit) {
             switch (button) {
-                case GLFW.GLFW_MOUSE_BUTTON_LEFT:
+                case GLFW_MOUSE_BUTTON_LEFT:
                     level.setBlock(
                             hitResult.blockPos.x,
                             hitResult.blockPos.y,
@@ -653,7 +675,7 @@ public class OmegaVoxel implements Runnable {
 
                     break;
 
-                case GLFW.GLFW_MOUSE_BUTTON_RIGHT:
+                case GLFW_MOUSE_BUTTON_RIGHT:
                     int fx = hitResult.hitFace.getX(hitResult.blockPos.x);
                     int fy = hitResult.hitFace.getY(hitResult.blockPos.y);
                     int fz = hitResult.hitFace.getZ(hitResult.blockPos.z);
@@ -669,6 +691,7 @@ public class OmegaVoxel implements Runnable {
         }
     }
     //endregion
+
     //region Stats
     public int getStatChunksRendered() {
         return levelRenderer.statChunksRendered;
@@ -683,6 +706,99 @@ public class OmegaVoxel implements Runnable {
     }
     //endregion
 
+    //region Fullscreen
+    public long getMonitorContainingWindow() {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer wx = stack.mallocInt(1);
+            IntBuffer wy = stack.mallocInt(1);
+            IntBuffer ww = stack.mallocInt(1);
+            IntBuffer wh = stack.mallocInt(1);
+
+            glfwGetWindowPos(window, wx, wy);
+            glfwGetWindowSize(window, ww, wh);
+
+            int winX = wx.get(0);
+            int winY = wy.get(0);
+            int winW = ww.get(0);
+            int winH = wh.get(0);
+
+            PointerBuffer monitors = glfwGetMonitors();
+            long bestMonitor = glfwGetPrimaryMonitor();
+            if (monitors == null) {
+                return bestMonitor;
+            }
+
+            IntBuffer mx = stack.mallocInt(1);
+            IntBuffer my = stack.mallocInt(1);
+            long bestOverlap = 0L;
+
+            for (int i = monitors.position(); i < monitors.limit(); i++) {
+                long monitor = monitors.get(i);
+                glfwGetMonitorPos(monitor, mx, my);
+                GLFWVidMode mode = glfwGetVideoMode(monitor);
+                if (mode == null) {
+                    continue;
+                }
+
+                int monX = mx.get(0);
+                int monY = my.get(0);
+
+                int overlapW = Math.max(0, Math.min(winX + winW, monX + mode.width()) - Math.max(winX, monX));
+                int overlapH = Math.max(0, Math.min(winY + winH, monY + mode.height()) - Math.max(winY, monY));
+                long overlap = (long) overlapW * overlapH;
+
+                if (overlap > bestOverlap) {
+                    bestOverlap = overlap;
+                    bestMonitor = monitor;
+                }
+            }
+
+            return bestMonitor;
+        }
+    }
+
+    public boolean isFullscreen() {
+        return glfwGetWindowMonitor(window) != MemoryUtil.NULL;
+    }
+
+    public void fullscreen(boolean fullscreen) {
+        boolean currentlyFullscreen = isFullscreen();
+        if (!currentlyFullscreen && fullscreen) {
+            long monitor = getMonitorContainingWindow();
+            if (monitor == MemoryUtil.NULL) {
+                return;
+            }
+            GLFWVidMode mode = glfwGetVideoMode(monitor);
+            if (mode == null) {
+                return;
+            }
+
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                IntBuffer x = stack.mallocInt(1);
+                IntBuffer y = stack.mallocInt(1);
+                IntBuffer w = stack.mallocInt(1);
+                IntBuffer h = stack.mallocInt(1);
+
+                glfwGetWindowPos(window, x, y);
+                glfwGetWindowSize(window, w, h);
+
+                savedX = x.get(0);
+                savedY = y.get(0);
+                savedW = w.get(0);
+                savedH = h.get(0);
+            }
+
+            glfwSetWindowMonitor(window, monitor, 0, 0, mode.width(), mode.height(), mode.refreshRate());
+        } else if (currentlyFullscreen && !fullscreen) {
+            glfwSetWindowMonitor(window, MemoryUtil.NULL, savedX, savedY, savedW, savedH, 0);
+        }
+    }
+
+    public void toggleFullscreen() {
+        fullscreen(!isFullscreen());
+    }
+
+    //endregion
     public static void main(String[] args) {
         int exitCode = new CommandLine(new OmegaVoxel(800, 600)).execute(args);
         System.exit(exitCode);

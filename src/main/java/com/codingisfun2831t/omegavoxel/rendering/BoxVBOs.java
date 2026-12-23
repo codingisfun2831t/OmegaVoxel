@@ -3,12 +3,12 @@ package com.codingisfun2831t.omegavoxel.rendering;
 import com.codingisfun2831t.omegavoxel.Camera;
 import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.ui.Color;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static org.lwjgl.opengl.GL33.*;
 
 public class BoxVBOs {
 
@@ -19,9 +19,7 @@ public class BoxVBOs {
     private static Map<Box, VBO> vbos = new HashMap<>();
 
     private static VBO get(Box box) {
-        return vbos.computeIfAbsent(box, k -> {
-            return genVBO(box);
-        });
+        return vbos.computeIfAbsent(box, k -> genVBO(box));
     }
 
     private static VBO genVBO(Box box) {
@@ -37,7 +35,7 @@ public class BoxVBOs {
 
         vbo.bind((Texture) null);
 
-        vbo.start(GL11.GL_LINES);
+        vbo.start(GL_LINES);
 
         vbo.v(x0, y0, z0);
         vbo.v(x1, y0, z0);
@@ -89,13 +87,13 @@ public class BoxVBOs {
         shaders.setUniform("uOffset", new Vector3f(x, y, z));
         shaders.setUniform("uColor", c.vec4f());
 
-        GL11.glDepthMask(false);
+        glDepthMask(false);
 
-        GL11.glLineWidth(2.0f);
+        glLineWidth(2.0f);
         VBO vbo = get(box);
         vbo.draw();
         shaders.unbind();
-        GL11.glDepthMask(true);
+        glDepthMask(true);
     }
 
     public static void destroy() {

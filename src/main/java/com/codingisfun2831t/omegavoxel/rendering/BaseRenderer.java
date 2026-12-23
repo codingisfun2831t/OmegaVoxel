@@ -3,7 +3,8 @@ package com.codingisfun2831t.omegavoxel.rendering;
 import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.ui.Color;
-import org.lwjgl.opengl.GL11;
+
+import static org.lwjgl.opengl.GL33.*;
 
 public abstract class BaseRenderer {
     protected int colorPacked = 0xFFFFFFFF; // color (0xAABBGGRR)
@@ -94,14 +95,14 @@ public abstract class BaseRenderer {
      */
     public void bind(Texture texture) {
         if (texture == null) {
-            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            glDisable(GL_TEXTURE_2D);
             boundTexture = null;
             return;
         }
 
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        glEnable(GL_TEXTURE_2D);
         boundTexture = texture;
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture.id());
+        glBindTexture(GL_TEXTURE_2D, texture.id());
     }
 
     /**

@@ -7,7 +7,8 @@ import com.codingisfun2831t.omegavoxel.rendering.ShaderProgram;
 import com.codingisfun2831t.omegavoxel.rendering.VBO;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
+
+import static org.lwjgl.opengl.GL33.*;
 
 public class ModelPart {
     private static ShaderProgram shaders;
@@ -62,7 +63,7 @@ public class ModelPart {
     }
 
     private void build() {
-        vbo.start(GL11.GL_TRIANGLES);
+        vbo.start(GL_TRIANGLES);
         vbo.c(255, 255, 255, 255);
         vbo.bind(tex);
 

@@ -11,7 +11,8 @@ import com.codingisfun2831t.omegavoxel.options.Options;
 import com.codingisfun2831t.omegavoxel.ui.Color;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
+
+import static org.lwjgl.opengl.GL33.*;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -113,11 +114,11 @@ public class LevelRenderer implements LevelListener {
             chunk.render(RenderPass.NORMAL);
         }
 
-        GL11.glDepthMask(false);
+        glDepthMask(false);
         for (RenderChunk chunk : renderChunks) {
             chunk.render(RenderPass.TRANSPARENT);
         }
-        GL11.glDepthMask(true);
+        glDepthMask(true);
         RenderChunk.finish();
 
         // collect stats
@@ -162,7 +163,7 @@ public class LevelRenderer implements LevelListener {
 
         BoxVBOs.render(ent.renderHitbox, x0, y0, z0, c, Color.WHITE);
 
-        GL11.glDepthMask(true);
+        glDepthMask(true);
     }
 
     private void setDirty(int x0, int y0, int z0, int x1, int y1, int z1)

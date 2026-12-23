@@ -3,7 +3,6 @@ package com.codingisfun2831t.omegavoxel.rendering;
 import com.codingisfun2831t.omegavoxel.assets.Texture;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.ui.Color;
-import org.lwjgl.opengl.GL11;
 
 public class FontRenderer {
     private BaseRenderer r;

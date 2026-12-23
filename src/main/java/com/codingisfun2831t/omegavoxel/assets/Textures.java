@@ -1,6 +1,5 @@
 package com.codingisfun2831t.omegavoxel.assets;
 
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -17,6 +16,8 @@ import java.nio.IntBuffer;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.lwjgl.opengl.GL33.*;
+
 /**
  * Class to load/keep textures.
  */
@@ -30,36 +31,36 @@ public class Textures {
 
     public Texture create(ByteBuffer pixels, int width, int height) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            int previousTexture = glGetInteger(GL_TEXTURE_BINDING_2D);
 
-            int id = GL11.glGenTextures();
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+            int id = glGenTextures();
+            glBindTexture(GL_TEXTURE_2D, id);
 
-            GL11.glTexParameteri(
-                    GL11.GL_TEXTURE_2D,
-                    GL11.GL_TEXTURE_MIN_FILTER,
-                    GL11.GL_NEAREST
+            glTexParameteri(
+                    GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
+                    GL_NEAREST
             );
 
-            GL11.glTexParameteri(
-                    GL11.GL_TEXTURE_2D,
-                    GL11.GL_TEXTURE_MAG_FILTER,
-                    GL11.GL_NEAREST
+            glTexParameteri(
+                    GL_TEXTURE_2D,
+                    GL_TEXTURE_MAG_FILTER,
+                    GL_NEAREST
             );
 
-            GL11.glTexImage2D(
-                    GL11.GL_TEXTURE_2D,
+            glTexImage2D(
+                    GL_TEXTURE_2D,
                     0,
-                    GL11.GL_RGBA,
+                    GL_RGBA,
                     width,
                     height,
                     0,
-                    GL11.GL_RGBA,
-                    GL11.GL_UNSIGNED_BYTE,
+                    GL_RGBA,
+                    GL_UNSIGNED_BYTE,
                     pixels
             );
 
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, previousTexture);
+            glBindTexture(GL_TEXTURE_2D, previousTexture);
 
             return new Texture(id, width, height, pixels);
         }
@@ -100,36 +101,36 @@ public class Textures {
                 );
             }
 
-            int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            int previousTexture = glGetInteger(GL_TEXTURE_BINDING_2D);
 
-            int id = GL11.glGenTextures();
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+            int id = glGenTextures();
+            glBindTexture(GL_TEXTURE_2D, id);
 
-            GL11.glTexParameteri(
-                    GL11.GL_TEXTURE_2D,
-                    GL11.GL_TEXTURE_MIN_FILTER,
-                    GL11.GL_NEAREST
+            glTexParameteri(
+                    GL_TEXTURE_2D,
+                    GL_TEXTURE_MIN_FILTER,
+                    GL_NEAREST
             );
 
-            GL11.glTexParameteri(
-                    GL11.GL_TEXTURE_2D,
-                    GL11.GL_TEXTURE_MAG_FILTER,
-                    GL11.GL_NEAREST
+            glTexParameteri(
+                    GL_TEXTURE_2D,
+                    GL_TEXTURE_MAG_FILTER,
+                    GL_NEAREST
             );
 
-            GL11.glTexImage2D(
-                    GL11.GL_TEXTURE_2D,
+            glTexImage2D(
+                    GL_TEXTURE_2D,
                     0,
-                    GL11.GL_RGBA,
+                    GL_RGBA,
                     width.get(0),
                     height.get(0),
                     0,
-                    GL11.GL_RGBA,
-                    GL11.GL_UNSIGNED_BYTE,
+                    GL_RGBA,
+                    GL_UNSIGNED_BYTE,
                     pixels
             );
 
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, previousTexture);
+            glBindTexture(GL_TEXTURE_2D, previousTexture);
 
             MemoryUtil.memFree(image);
 

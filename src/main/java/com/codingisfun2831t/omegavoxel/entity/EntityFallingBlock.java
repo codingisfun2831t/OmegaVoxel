@@ -13,7 +13,8 @@ import net.querz.nbt.tag.CompoundTag;
 import net.querz.nbt.tag.StringTag;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL33;
+
+import static org.lwjgl.opengl.GL33.*;
 
 public class EntityFallingBlock extends Entity {
     private Block block;
@@ -35,7 +36,7 @@ public class EntityFallingBlock extends Entity {
     }
 
     private void build() {
-        vbo.start(GL33.GL_TRIANGLES);
+        vbo.start(GL_TRIANGLES);
         block.render(null, vbo, 0, 0, 0);
         vbo.end();
     }

@@ -7,7 +7,8 @@ import com.codingisfun2831t.omegavoxel.level.RenderPass;
 import com.codingisfun2831t.omegavoxel.level.chunk.Chunk;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL33;
+
+import static org.lwjgl.opengl.GL33.*;
 
 public class RenderChunk {
     private int x0;
@@ -50,7 +51,7 @@ public class RenderChunk {
     private void rebuildPass(int idx, RenderPass pass) {
         VBO vbo = pass == RenderPass.NORMAL ? vbo1 : vbo2;
         Block.bindAtlas(vbo);
-        vbo.start(GL33.GL_TRIANGLES);
+        vbo.start(GL_TRIANGLES);
 
         for (int x = x0; x < x1; x++) {
             for (int y = y0; y < y1; y++) {
@@ -127,7 +128,7 @@ public class RenderChunk {
     public static void setup(Matrix4f projView, Camera c, FogInfo fog) {
         if (shaders == null) shaders = new ShaderProgram("world");
 
-        GL33.glActiveTexture(GL33.GL_TEXTURE0);
+        glActiveTexture(GL_TEXTURE0);
         shaders.bind();
 
 
