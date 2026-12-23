@@ -20,10 +20,9 @@ void main() {
 
     vec4 baseColor = texColor * vColor;
 
-    float fogFactor = clamp((vFogDist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
-
-    if (fogFactor >= 1.0) discard;
+    float fogFactor = clamp((vFogDist - uFogStart) / max(uFogEnd - uFogStart, 0.0001), 0.0, 1.0);
 
     vec3 finalRgb = mix(baseColor.rgb, uFogColor, fogFactor);
+
     FragColor = vec4(finalRgb, baseColor.a);
 }

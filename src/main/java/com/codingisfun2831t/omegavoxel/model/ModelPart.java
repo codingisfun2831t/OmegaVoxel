@@ -164,15 +164,16 @@ public class ModelPart {
 
                 .translate(this.x, this.y, this.z);
 
-        // projection * view * model
-        Matrix4f mat = new Matrix4f(c.projection)
-                .mul(c.view)
-                .mul(model);
+        // projection * view
+        Matrix4f projView = new Matrix4f(c.projection)
+                .mul(c.view);
 
         shaders.bind();
-        shaders.setUniform("uProjView", mat);
+        shaders.setUniform("uProjView", projView);
+        shaders.setUniform("uModel", model);
         shaders.setUniform("uTexture", 0);
         shaders.setUniform("uCameraPos", c.position);
+        System.out.println(fog.fogStart() + " " + fog.fogEnd());
         shaders.setUniform("uFogStart", fog.fogStart());
         shaders.setUniform("uFogEnd", fog.fogEnd());
         shaders.setUniform("uFogColor", new Vector3f(fog.fogRed(), fog.fogGreen(), fog.fogBlue()));

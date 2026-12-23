@@ -1,10 +1,11 @@
 #version 330 core
 
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec4 aColor;
-layout (location = 2) in vec2 aTexCoord;
+in vec3 aPosition;
+in vec4 aColor;
+in vec2 aTexCoord;
 
 uniform mat4 uProjView;
+uniform mat4 uModel;
 uniform vec3 uCameraPos;
 
 out vec4 vColor;
@@ -12,9 +13,11 @@ out vec2 vTexCoord;
 out float vFogDist;
 
 void main() {
-    gl_Position = uProjView * vec4(aPos, 1.0);
+    vec4 worldPos = uModel * vec4(aPosition, 1.0);
+
+    gl_Position = uProjView * worldPos;
 
     vColor = aColor;
     vTexCoord = aTexCoord;
-    vFogDist = distance(aPos, uCameraPos);
+    vFogDist = distance(worldPos.xyz, uCameraPos);
 }

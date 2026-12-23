@@ -132,6 +132,7 @@ public class RenderChunk {
 
 
         shaders.setUniform("uProjView", projView);
+        shaders.setUniform("uModel", new Matrix4f());
         shaders.setUniform("uTexture", 0);
         shaders.setUniform("uCameraPos", c.position);
         shaders.setUniform("uFogStart", fog.fogStart());
