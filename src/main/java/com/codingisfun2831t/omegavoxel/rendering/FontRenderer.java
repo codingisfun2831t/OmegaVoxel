@@ -5,11 +5,11 @@ import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.ui.Color;
 
 public class FontRenderer {
-    private BaseRenderer r;
+    private VBO r;
     private Texture font;
     private int[] widths;
 
-    public FontRenderer(BaseRenderer r, Textures t) {
+    public FontRenderer(VBO r, Textures t) {
         this.r = r;
         this.font = t.load("font/default.png");
 

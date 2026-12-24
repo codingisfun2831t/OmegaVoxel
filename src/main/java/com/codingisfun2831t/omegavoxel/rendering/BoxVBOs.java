@@ -37,41 +37,21 @@ public class BoxVBOs {
 
         vbo.start(GL_LINES);
 
-        vbo.v(x0, y0, z0);
-        vbo.v(x1, y0, z0);
+        vbo.linexyz(x0, y0, z0, x1, y0, z0);
+        vbo.linexyz(x1, y0, z0, x1, y1, z0);
+        vbo.linexyz(x1, y1, z0, x0, y1, z0);
+        vbo.linexyz(x0, y1, z0, x0, y0, z0);
 
-        vbo.v(x1, y0, z0);
-        vbo.v(x1, y1, z0);
+        vbo.linexyz(x0, y0, z1, x1, y0, z1);
+        vbo.linexyz(x1, y0, z1, x1, y1, z1);
+        vbo.linexyz(x1, y1, z1, x0, y1, z1);
+        vbo.linexyz(x0, y1, z1, x0, y0, z1);
 
-        vbo.v(x1, y1, z0);
-        vbo.v(x0, y1, z0);
+        vbo.linexyz(x0, y0, z0, x0, y0, z1);
+        vbo.linexyz(x1, y0, z0, x1, y0, z1);
+        vbo.linexyz(x1, y1, z0, x1, y1, z1);
+        vbo.linexyz(x0, y1, z0, x0, y1, z1);
 
-        vbo.v(x0, y1, z0);
-        vbo.v(x0, y0, z0);
-
-        vbo.v(x0, y0, z1);
-        vbo.v(x1, y0, z1);
-
-        vbo.v(x1, y0, z1);
-        vbo.v(x1, y1, z1);
-
-        vbo.v(x1, y1, z1);
-        vbo.v(x0, y1, z1);
-
-        vbo.v(x0, y1, z1);
-        vbo.v(x0, y0, z1);
-
-        vbo.v(x0, y0, z0);
-        vbo.v(x0, y0, z1);
-
-        vbo.v(x1, y0, z0);
-        vbo.v(x1, y0, z1);
-
-        vbo.v(x1, y1, z0);
-        vbo.v(x1, y1, z1);
-
-        vbo.v(x0, y1, z0);
-        vbo.v(x0, y1, z1);
 
         vbo.end();
 
