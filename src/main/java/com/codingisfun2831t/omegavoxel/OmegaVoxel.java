@@ -634,12 +634,12 @@ public class OmegaVoxel implements Runnable {
                     thirdPerson = !thirdPerson;
                     break;
             }
-        } else {
-            switch (key) {
-                case GLFW_KEY_F11:
-                    toggleFullscreen();
-                    break;
-            }
+        }
+
+        switch (key) {
+            case GLFW_KEY_F11:
+                toggleFullscreen();
+                break;
         }
     }
 
