@@ -153,7 +153,7 @@ public class ModelPart {
         vbo.end();
     }
 
-    public void render(Camera c, FogInfo fog, float x, float y, float z, float yaw) {
+    public void render(Camera c, boolean hit, FogInfo fog, float x, float y, float z, float yaw) {
 
         Matrix4f model = new Matrix4f()
                 .translate(x, y, z)
@@ -173,6 +173,7 @@ public class ModelPart {
         shaders.setUniform("uFogStart", fog.fogStart());
         shaders.setUniform("uFogEnd", fog.fogEnd());
         shaders.setUniform("uFogColor", new Vector3f(fog.fogRed(), fog.fogGreen(), fog.fogBlue()));
+        shaders.setUniform("colorMultiplier", hit ? new Vector3f(1.0F, 0.5F, 0.5F) : new Vector3f(1.0F, 1.0F, 1.0F));
         vbo.bind(tex);
 
         vbo.draw();

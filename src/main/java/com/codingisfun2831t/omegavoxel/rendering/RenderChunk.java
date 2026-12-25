@@ -139,6 +139,7 @@ public class RenderChunk {
         shaders.setUniform("uFogStart", fog.fogStart());
         shaders.setUniform("uFogEnd", fog.fogEnd());
         shaders.setUniform("uFogColor", new Vector3f(fog.fogRed(), fog.fogGreen(), fog.fogBlue()));
+        shaders.setUniform("colorMultiplier", new Vector3f(1.0F, 1.0F, 1.0F));
     }
     public static void finish() { shaders.unbind(); }
 }

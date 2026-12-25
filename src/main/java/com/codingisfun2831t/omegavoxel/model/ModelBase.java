@@ -13,10 +13,11 @@ public class ModelBase {
     protected final List<ModelPart> parts = new ArrayList<>();
 
     public float yawRotation = 0.0f;
+    public boolean hit = false;
 
     public void render(Camera c, FogInfo fog, float x, float y, float z) {
         for (ModelPart part : parts) {
-            part.render(c, fog, x, y, z, yawRotation);
+            part.render(c, hit, fog, x, y, z, yawRotation);
         }
     }
 

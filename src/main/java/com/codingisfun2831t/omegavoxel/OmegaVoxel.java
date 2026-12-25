@@ -4,6 +4,8 @@ import com.codingisfun2831t.omegavoxel.assets.Assets;
 import com.codingisfun2831t.omegavoxel.assets.Textures;
 import com.codingisfun2831t.omegavoxel.assets.data.Registries;
 import com.codingisfun2831t.omegavoxel.assets.setup.Setup;
+import com.codingisfun2831t.omegavoxel.entity.Entity;
+import com.codingisfun2831t.omegavoxel.entity.EntityLiving;
 import com.codingisfun2831t.omegavoxel.entity.EntityPlayer;
 import com.codingisfun2831t.omegavoxel.entity.EntitySteve;
 import com.codingisfun2831t.omegavoxel.level.block.Block;
@@ -22,6 +24,7 @@ import com.codingisfun2831t.omegavoxel.ui.screens.PauseMenu;
 import net.querz.nbt.io.NBTUtil;
 import net.querz.nbt.io.NamedTag;
 import net.querz.nbt.tag.CompoundTag;
+import org.joml.Vector3f;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVidMode;
@@ -42,6 +45,8 @@ import java.nio.IntBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 import static org.lwjgl.opengl.GL33.*;
@@ -501,12 +506,49 @@ public class OmegaVoxel implements Runnable {
                 cam.yaw = player.yaw;
                 cam.pitch = player.pitch;
 
-                Raycast.raycast(cam.position, cam.getDirection(), 5, level, hitResult);
+                float maxReach = 5f;
+                Vector3f origin = cam.position;
+                Vector3f dir = cam.getDirection();
 
-                if (thirdPerson) {
-                    cam.position = Raycast.raycast(cam.position, cam.getDirection().negate(), 5, level, null);
+                hitResult.hitEntity = null;
+                Raycast.raycast(origin, dir, maxReach, level, hitResult);
+
+                float bestDist = (hitResult.type == HitResult.HitType.NONE) ? maxReach : hitResult.hitDistance;
+                float sqrDist = bestDist * bestDist;
+
+                Entity closestEntity = null;
+                for (Entity entity : level.getEntityList()) {
+                    if (origin.distanceSquared(entity.x, entity.y, entity.z) > sqrDist + 4f) {
+                        continue;
+                    }
+
+                    if (entity instanceof EntityPlayer) continue;
+
+                    float hitDist = Raycast.rayIntersectAABB(
+                            origin.x, origin.y, origin.z,
+                            dir.x, dir.y, dir.z,
+                            entity.bb,
+                            bestDist
+                    );
+
+                    if (hitDist >= 0f && hitDist < bestDist) {
+                        bestDist = hitDist;
+                        sqrDist = bestDist * bestDist;
+                        closestEntity = entity;
+                    }
                 }
+
+                if (closestEntity != null) {
+                    hitResult.type = HitResult.HitType.ENTITY;
+                    hitResult.hitEntity = closestEntity;
+                    hitResult.hitDistance = bestDist;
+                    hitResult.hitFace = Face.NONE;
+                }
+
+                if (thirdPerson)
+                    cam.position = Raycast.raycast(cam.position, cam.getDirection().negate(), 5, level, null);
             }
+
 
             // render level
             if (level != null) {
@@ -663,31 +705,38 @@ public class OmegaVoxel implements Runnable {
             return;
         }
 
-        if (action == GLFW_PRESS && level != null && hitResult.hit) {
-            switch (button) {
-                case GLFW_MOUSE_BUTTON_LEFT:
-                    level.setBlock(
-                            hitResult.blockPos.x,
-                            hitResult.blockPos.y,
-                            hitResult.blockPos.z,
-                            null
-                    );
+        if (action == GLFW_PRESS && level != null) {
+            if (hitResult.type == HitResult.HitType.BLOCK) {
+                switch (button) {
+                    case GLFW_MOUSE_BUTTON_LEFT:
+                        level.setBlock(
+                                hitResult.blockPos.x,
+                                hitResult.blockPos.y,
+                                hitResult.blockPos.z,
+                                null
+                        );
 
-                    break;
+                        break;
 
-                case GLFW_MOUSE_BUTTON_RIGHT:
-                    int fx = hitResult.hitFace.getX(hitResult.blockPos.x);
-                    int fy = hitResult.hitFace.getY(hitResult.blockPos.y);
-                    int fz = hitResult.hitFace.getZ(hitResult.blockPos.z);
+                    case GLFW_MOUSE_BUTTON_RIGHT:
+                        int fx = hitResult.hitFace.getX(hitResult.blockPos.x);
+                        int fy = hitResult.hitFace.getY(hitResult.blockPos.y);
+                        int fz = hitResult.hitFace.getZ(hitResult.blockPos.z);
 
-                    if (level.getBlock(fx, fy, fz) != null) break;
+                        if (level.getBlock(fx, fy, fz) != null) break;
 
-                    placeBlockAABB.set(fx, fy, fz, fx+1.0F, fy+1.0F, fz+1.0F);
-                    if (player.bb.intersects(placeBlockAABB)) break;
+                        placeBlockAABB.set(fx, fy, fz, fx+1.0F, fy+1.0F, fz+1.0F);
+                        if (player.bb.intersects(placeBlockAABB)) break;
 
-                    level.setBlock(fx, fy, fz, player.hotbar[player.selectedSlot]);
-                    break;
+                        level.setBlock(fx, fy, fz, player.hotbar[player.selectedSlot]);
+                        break;
+                }
+            } else if (hitResult.type == HitResult.HitType.ENTITY && button == GLFW_MOUSE_BUTTON_LEFT) {
+                if (hitResult.hitEntity instanceof EntityLiving living) {
+                    living.hit(cam);
+                }
             }
+
         }
     }
     //endregion

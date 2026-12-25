@@ -136,7 +136,7 @@ public class LevelRenderer implements LevelListener {
     }
 
     public void drawSelectionBox(Camera c, HitResult h) {
-        if (!h.hit) return;
+        if (h.type != HitResult.HitType.BLOCK) return;
 
         BoxVBOs.render(BoxVBOs.UNIT_BOX, h.blockPos.x, h.blockPos.y, h.blockPos.z, c, Color.fromRGBA(0, 0, 0, 160));
     }

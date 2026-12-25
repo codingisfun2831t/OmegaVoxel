@@ -8,6 +8,7 @@ uniform sampler2D uTexture;
 uniform vec3 uFogColor;
 uniform float uFogStart;
 uniform float uFogEnd;
+uniform vec3 colorMultiplier;
 
 out vec4 FragColor;
 
@@ -22,7 +23,7 @@ void main() {
 
     float fogFactor = clamp((vFogDist - uFogStart) / max(uFogEnd - uFogStart, 0.0001), 0.0, 1.0);
 
-    vec3 finalRgb = mix(baseColor.rgb, uFogColor, fogFactor);
+    vec3 finalRgb = mix(baseColor.rgb, uFogColor, fogFactor) * colorMultiplier;
 
     FragColor = vec4(finalRgb, baseColor.a);
 }

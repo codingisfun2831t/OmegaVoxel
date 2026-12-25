@@ -20,7 +20,7 @@ public class Raycast {
      * @return
      */
     public static Vector3f raycast(Vector3f origin, Vector3f direction, float maxDistance, Level level, HitResult out) {
-        if (out != null) out.hit = false;
+        if (out != null) out.type = HitResult.HitType.NONE;
 
         int mapX = (int) Math.floor(origin.x);
         int mapY = (int) Math.floor(origin.y);
@@ -82,7 +82,7 @@ public class Raycast {
 
             if (level.getBlock(mapX, mapY, mapZ) != null) {
                 if (out != null) {
-                    out.hit = true;
+                    out.type = HitResult.HitType.BLOCK;
                     out.blockPos.set(mapX, mapY, mapZ);
 
                     if (lastSide == 0) {
@@ -94,7 +94,7 @@ public class Raycast {
                     }
                 }
 
-                // Calculate exact high-precision float coordinates where ray hit the face
+                out.hitDistance = distanceTraveled;
                 float hitX = origin.x + direction.x * distanceTraveled;
                 float hitY = origin.y + direction.y * distanceTraveled;
                 float hitZ = origin.z + direction.z * distanceTraveled;
@@ -107,9 +107,59 @@ public class Raycast {
         float finalY = origin.y + direction.y * maxDistance;
         float finalZ = origin.z + direction.z * maxDistance;
 
-        if (out != null) out.hit = false;
+        if (out != null) out.type = HitResult.HitType.NONE;
 
         return new Vector3f(finalX, finalY, finalZ);
     }
 
+    public static float rayIntersectAABB(
+            float ox, float oy, float oz,
+            float dx, float dy, float dz,
+            AABB box,
+            float maxDist
+    ) {
+        float tEnter = 0.0f;
+        float tExit = maxDist;
+
+        // X slab
+        if (Math.abs(dx) < 1e-8f) {
+            if (ox < box.x0 || ox > box.x1) return -1.0f;
+        } else {
+            float inv = 1.0f / dx;
+            float t1 = (box.x0 - ox) * inv;
+            float t2 = (box.x1 - ox) * inv;
+            if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
+            tEnter = Math.max(tEnter, t1);
+            tExit = Math.min(tExit, t2);
+            if (tEnter > tExit) return -1.0f;
+        }
+
+        // Y slab
+        if (Math.abs(dy) < 1e-8f) {
+            if (oy < box.y0 || oy > box.y1) return -1.0f;
+        } else {
+            float inv = 1.0f / dy;
+            float t1 = (box.y0 - oy) * inv;
+            float t2 = (box.y1 - oy) * inv;
+            if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
+            tEnter = Math.max(tEnter, t1);
+            tExit = Math.min(tExit, t2);
+            if (tEnter > tExit) return -1.0f;
+        }
+
+        // Z slab
+        if (Math.abs(dz) < 1e-8f) {
+            if (oz < box.z0 || oz > box.z1) return -1.0f;
+        } else {
+            float inv = 1.0f / dz;
+            float t1 = (box.z0 - oz) * inv;
+            float t2 = (box.z1 - oz) * inv;
+            if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
+            tEnter = Math.max(tEnter, t1);
+            tExit = Math.min(tExit, t2);
+            if (tEnter > tExit) return -1.0f;
+        }
+
+        return tEnter;
+    }
 }
